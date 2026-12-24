@@ -94,10 +94,39 @@ pub async fn dashboard_summary(state: State<'_, AppState>) -> R<DashboardSummary
             "SELECT COUNT(*) FROM collections co WHERE
                (SELECT COUNT(DISTINCT cp.card_id) FROM copies cp JOIN cards c ON c.id = cp.card_id
                  WHERE c.collection_id = co.id AND cp.disposed_at IS NULL)
-               >= COALESCE(co.total_cards, (SELECT COUNT(*) FROM cards c WHERE c.collection_id = co.id))
-               AND COALESCE(co.total_cards, (SELECT COUNT(*) FROM cards c WHERE c.collection_id = co.id)) > 0",
+               >= MAX(COALESCE(co.total_cards, 0), (SELECT COUNT(*) FROM cards c WHERE c.collection_id = co.id))
+               AND MAX(COALESCE(co.total_cards, 0), (SELECT COUNT(*) FROM cards c WHERE c.collection_id = co.id)) > 0",
         )?,
     })
+}
+
+/// Carta del catálogo sin ningún ejemplar activo (informe para imprimir).
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MissingCard {
+    collection_id: i64,
+    number: String,
+    name: String,
+    card_type: String,
+}
+
+fn missing_cards(conn: &Connection) -> R<Vec<MissingCard>> {
+    let rows = conn
+        .prepare(
+            "SELECT c.collection_id, c.number, COALESCE(p.name, c.title, 'Carta sin nombre'), c.card_type
+             FROM cards c LEFT JOIN players p ON p.id = c.player_id
+             WHERE NOT EXISTS (SELECT 1 FROM copies cp WHERE cp.card_id = c.id AND cp.disposed_at IS NULL)
+             ORDER BY c.collection_id, COALESCE(c.number_sort, 1000000000), c.number, c.id",
+        )?
+        .query_map([], |r| Ok(MissingCard { collection_id: r.get(0)?, number: r.get(1)?, name: r.get(2)?, card_type: r.get(3)? }))?
+        .collect::<Result<_, _>>()?;
+    Ok(rows)
+}
+
+#[tauri::command]
+pub async fn report_missing_cards(state: State<'_, AppState>) -> R<Vec<MissingCard>> {
+    let conn = state.conn()?;
+    missing_cards(&conn)
 }
 
 #[derive(Serialize)]
@@ -185,4 +214,25 @@ pub fn read_history(conn: &Connection, card_id: Option<i64>, limit: i64) -> R<Ve
         })?
         .collect::<Result<_, _>>()?;
     Ok(rows)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn faltan_las_cartas_sin_ejemplar_activo() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        db::migrate(&mut conn).unwrap();
+        conn.execute_batch(
+            "INSERT INTO publishers (id, name) VALUES (1, 'Panini');
+             INSERT INTO collections (id, publisher_id, name, created_at) VALUES (1, 1, 'A', '');
+             INSERT INTO cards (id, collection_id, number, number_sort, title, created_at, updated_at) VALUES
+               (1, 1, '10', 10, 'Vendida', '', ''), (2, 1, '2', 2, 'Nunca', '', ''), (3, 1, '3', 3, 'La tengo', '', '');
+             INSERT INTO copies (card_id, disposed_at, created_at) VALUES (1, '2026-01-01', ''), (3, NULL, ''), (3, '2026-01-01', '');",
+        )
+        .unwrap();
+        let got: Vec<String> = missing_cards(&conn).unwrap().into_iter().map(|m| m.name).collect();
+        assert_eq!(got, ["Nunca", "Vendida"]);
+    }
 }

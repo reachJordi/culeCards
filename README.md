@@ -35,13 +35,14 @@ Descomprime `CuleCards_<versión>_x64-portable.zip` donde quieras (por ejemplo, 
 
 ## Qué incluye
 
-- **Dashboard:** resumen de la colección, evolución del valor, colecciones en curso y actividad reciente.
+- **Dashboard:** resumen de la colección, progreso por temporada o evolución del valor, colecciones en curso y actividad reciente.
 - **Biblioteca:** cuadrícula o lista, búsqueda sin tildes y filtros por situación, temporada, editorial, tipo y estado. Al elegir una temporada se puede afinar por colección. Al volver de una carta se conservan los filtros, la página y la posición.
 - **Ficha de carta:** fotos, ejemplares con estado y ubicación, valoraciones e historial.
 - **Colecciones:** portadas, series, buscador, filtros y progreso.
 - **Jugadores y editoriales:** catálogo con las cartas asociadas.
 - **Repetidas:** separa los sobrantes y permite asignarles destino y precio en lote.
 - **Wantlist:** cartas buscadas, con prioridad y precio máximo.
+- **Informes:** progreso por temporada, colecciones a las que menos les falta e informe para imprimir o guardar en PDF con las cartas pendientes.
 - **Economía:** compras, ventas y cambios, gráficos por periodo y cartas de mayor valor.
 - **Características personalizadas:** campos propios para cartas y ejemplares.
 - **Importar y exportar:** Excel y CSV, con validación y control de duplicados.

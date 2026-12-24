@@ -6,6 +6,7 @@ import { money, moneyShort, monthLong, num, pct, relDate, signedMoney } from "..
 import { ValueChart } from "../components/charts";
 import { CollectionCover } from "../components/CollectionCover";
 import { usePhotoUrl } from "../lib/photos";
+import { buildReport, collectionName, collectionTarget, seasonLabel, seasonLink } from "../lib/report";
 import { CardFormModal } from "../components/forms";
 import { Button, CardThumb, Empty, ErrorBanner, H2, PageHeader, Panel, ProgressBar, SearchBox } from "../components/ui";
 
@@ -52,14 +53,18 @@ export default function Dashboard() {
   const prev = pts.length > 1 ? pts[pts.length - 2] : null;
   const delta = prev ? pts[pts.length - 1].valueCents - prev.valueCents : null;
 
-  const withCards = (cols.data ?? []).map((c) => ({ ...c, target: c.totalCards ?? c.catalogCards })).filter((c) => c.target > 0);
+  const report = cols.data ? buildReport(cols.data) : null;
+  // Sin compras, ventas ni valoraciones, los importes solo enseñarían ceros: se muestra el progreso.
+  const hasMoney = !!e && (e.investedCents > 0 || e.soldCents > 0 || e.valuedCards > 0 || pts.some((x) => x.valueCents > 0));
+
+  const withCards = (cols.data ?? []).map((c) => ({ ...c, target: collectionTarget(c) })).filter((c) => c.target > 0);
   // Solo las que aún no están completas (mismo criterio que en Colecciones).
   const inProgress = withCards
     .filter((c) => c.owned < c.target)
     .sort((a, b) => pct(b.owned, b.target) - pct(a.owned, a.target))
     .slice(0, 5);
 
-  const kpis = s && e
+  const kpis = s && e && report
     ? [
         {
           label: "Cartas en colección",
@@ -70,9 +75,11 @@ export default function Dashboard() {
         {
           label: "Ejemplares",
           value: num(s.copies),
-          note: `${num(s.duplicateCopies)} ${s.duplicateCopies === 1 ? "repetido" : "repetidos"} · te faltan ${num(s.catalogCards - s.ownedCards)}`,
+          note: `${num(s.duplicateCopies)} ${s.duplicateCopies === 1 ? "repetido" : "repetidos"} · te faltan ${num(report.total.missing)}`,
           tone: "#AEB8D0",
         },
+        ...(hasMoney
+          ? [
         {
           label: "Valor estimado",
           value: moneyShort(e.valueCents),
@@ -90,6 +97,21 @@ export default function Dashboard() {
           note: e.investedCents || e.soldCents ? `Balance ${signedMoney(e.balanceCents)}` : "Sin compras registradas",
           tone: "#F2C230",
         },
+            ]
+          : [
+              {
+                label: "Progreso total",
+                value: `${report.total.p} %`,
+                note: `${num(report.total.have)} de ${num(report.total.target)} cartas`,
+                tone: "#AEB8D0",
+              },
+              {
+                label: "Colecciones completas",
+                value: num(report.total.done),
+                note: `de ${num(report.total.collections)}`,
+                tone: "#AEB8D0",
+              },
+            ]),
       ]
     : [];
 
@@ -129,6 +151,28 @@ export default function Dashboard() {
       )}
 
       <div className="flex flex-wrap gap-4">
+        {e && !hasMoney && report && (
+          <Panel className="flex min-w-0 flex-[3_1_480px] flex-col gap-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <H2>Progreso por temporada</H2>
+              <Link to="/informes" className="link text-[13px] font-medium">
+                {report.seasons.length > 8 ? `Ver las ${num(report.seasons.length)} temporadas` : "Ver informes"}
+              </Link>
+            </div>
+            {report.seasons.length === 0 && <span className="text-sub">Aquí verás cuánto llevas de cada temporada.</span>}
+            {report.seasons.slice(0, 8).map((x) => (
+              <Link key={x.season} to={seasonLink(x)} className="flex items-center gap-3 text-ink no-underline">
+                <span className="w-24 flex-none font-medium">{seasonLabel(x.season)}</span>
+                <div className="flex-1">
+                  <ProgressBar value={x.p} color={x.missing === 0 ? "#4CCB8F" : "#5B8DEF"} />
+                </div>
+                <span className="w-11 flex-none text-right text-[13px]">{x.p} %</span>
+                <span className="w-24 flex-none text-right text-[13px] text-sub">{x.missing ? `faltan ${num(x.missing)}` : "completa"}</span>
+              </Link>
+            ))}
+          </Panel>
+        )}
+        {hasMoney && (
         <Panel className="flex min-w-0 flex-[3_1_480px] flex-col gap-4">
           <div className="flex items-baseline justify-between gap-2">
             <H2>Valor estimado · últimos 12 meses</H2>
@@ -143,6 +187,7 @@ export default function Dashboard() {
           )}
           <span className="text-xs text-mute">Calculado a partir de tus valoraciones guardadas; no requiere Internet. Los meses cerrados no se recalculan.</span>
         </Panel>
+        )}
 
         <Panel className="flex min-w-0 flex-[2_1_340px] flex-col gap-4">
           <div className="flex items-baseline justify-between gap-2">
@@ -162,7 +207,7 @@ export default function Dashboard() {
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <div className="flex justify-between gap-3">
                     <span className="truncate font-medium">
-                      {c.name} {c.season ?? ""}
+                      {collectionName(c)}
                     </span>
                     <span className="whitespace-nowrap text-sub">
                       {num(c.owned)} / {num(c.target)}

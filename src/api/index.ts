@@ -16,6 +16,7 @@ export const api = {
   publisherDelete: (id: number) => call<void>("publisher_delete", { id }),
 
   collectionsList: (season?: string | null) => call<T.Collection[]>("collections_list", { season: season ?? null }),
+  reportMissingCards: () => call<T.MissingCard[]>("report_missing_cards"),
   collectionSeasons: () => call<string[]>("collection_seasons"),
   collectionSave: (input: {
     id?: number;

@@ -74,6 +74,14 @@ export interface Collection {
   series: string | null;
 }
 
+/** Carta del catálogo sin ningún ejemplar en tu poder. */
+export interface MissingCard {
+  collectionId: number;
+  number: string;
+  name: string;
+  cardType: string;
+}
+
 export interface Series {
   id: number;
   name: string;

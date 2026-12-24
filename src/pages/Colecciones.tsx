@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api, errorText } from "../api";
 import { useAsync, useDataVersion } from "../lib/hooks";
 import { fold, num, pct } from "../lib/format";
+import { collectionTarget } from "../lib/report";
 import { CollectionCover } from "../components/CollectionCover";
 import { SeriesManagerModal } from "../components/SeriesManager";
 import { CollectionFormModal } from "../components/forms";
@@ -45,7 +46,7 @@ export default function Colecciones() {
   const { bump } = useDataVersion();
 
   const all = (cols ?? []).map((c) => {
-    const target = c.totalCards ?? c.catalogCards;
+    const target = collectionTarget(c);
     const done = target > 0 && c.owned >= target;
     return { ...c, target, done, p: pct(c.owned, target), key: fold(c.name) };
   });

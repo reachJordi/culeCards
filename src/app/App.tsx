@@ -19,6 +19,7 @@ import Importar from "../pages/Importar";
 import Repetidas from "../pages/Repetidas";
 import Wantlist from "../pages/Wantlist";
 import Economia from "../pages/Economia";
+import Informes from "../pages/Informes";
 
 /** Aviso cuando termina la copia automática del arranque. */
 function AutoBackupNotice() {
@@ -76,6 +77,7 @@ export default function App() {
                     <Route path="/configuracion" element={<Configuracion info={info} />} />
                     <Route path="/repetidas" element={<Repetidas />} />
                     <Route path="/wantlist" element={<Wantlist />} />
+                    <Route path="/informes" element={<Informes />} />
                     <Route path="/economia" element={<Economia />} />
                     <Route path="/copias" element={<Copias />} />
                     <Route path="/importar" element={<Importar />} />

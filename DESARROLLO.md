@@ -95,6 +95,12 @@ Evolutivo · navegación y formularios:
 - Dashboard: «Colecciones en curso» excluye las completas.
 - Diálogos: si hay cambios sin guardar, cerrar con clic fuera, Escape o × pide confirmación («Cancelar» cierra directamente). `Modal` lo detecta solo; `dirty` permite indicarlo y `savedCount` darlo por guardado.
 
+Evolutivo · informes (0.2.0):
+
+- Pantalla Informes: progreso total, por temporada (al pulsar se abren las cartas que faltan) y «Qué completar primero», con las colecciones a las que menos les falta. Cálculos en `src/lib/report.ts`, sobre el tamaño oficial de cada colección (o las cartas creadas en la app, si no se conoce o son más).
+- «Imprimir o guardar PDF…»: resumen, temporadas y cartas que faltan por colección, con el diálogo de impresión del sistema (`window.print` y reglas `@media print` en `index.css`). Comando `report_missing_cards`.
+- Dashboard: «te faltan» cuenta también las cartas sin dar de alta. Sin compras, ventas ni valoraciones, el progreso por temporada sustituye a los importes y al gráfico de valor.
+
 ## Requisitos
 
 Node 20+, Rust estable (1.77 es demasiado antiguo: `rustup update`), Visual Studio 2022 Build Tools con «Desarrollo para el escritorio con C++» y el SDK de Windows, y WebView2.

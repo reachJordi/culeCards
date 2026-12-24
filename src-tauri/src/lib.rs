@@ -70,6 +70,7 @@ pub fn run() {
             commands::system::app_info,
             commands::system::sidebar_counts,
             commands::system::dashboard_summary,
+            commands::system::report_missing_cards,
             commands::system::recent_cards,
             commands::system::recent_activity,
             commands::catalog::publishers_list,
