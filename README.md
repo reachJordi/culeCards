@@ -4,6 +4,24 @@ Aplicación de escritorio para Windows con la que gestionar una colección de ca
 
 Funciona **sin conexión y sin cuenta**: la base de datos, las fotos y las copias se guardan en tu ordenador. No envía datos ni usa telemetría.
 
+![Dashboard con el progreso por temporada y las colecciones en curso](docs/capturas/dashboard.png)
+
+## Capturas
+
+Todas usan una colección de demostración con nombres inventados.
+
+**Biblioteca**, filtrada por temporada:
+
+![Biblioteca con los filtros a la izquierda y las cartas en cuadrícula](docs/capturas/biblioteca.png)
+
+**Colecciones**, con el progreso de cada una:
+
+![Tarjetas de colecciones con su porcentaje y las cartas que faltan](docs/capturas/colecciones.png)
+
+**Informes**, con lo que falta por temporada y qué completar primero:
+
+![Informe de progreso por temporada y colecciones más cerca de completarse](docs/capturas/informes.png)
+
 ## Instalar
 
 **Requisitos:** Windows 10 u 11 de 64 bits y WebView2 (Windows 11 ya lo incluye; en Windows 10, el instalador lo descarga si falta).
@@ -89,6 +107,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 | `src-tauri/src/` | Lógica local (Rust) |
 | `src-tauri/migrations/` | Versiones del esquema de la base de datos |
 | `scripts/` | Generación de instaladores |
+| `docs/capturas/` | Imágenes de este README, con datos ficticios |
 | `prototipo/` | Diseño original de las pantallas |
 
 Más documentación: [REQUISITOS.md](REQUISITOS.md) y [ARQUITECTURA.md](ARQUITECTURA.md). [LEEME.md](LEEME.md) es el documento de traspaso inicial y se conserva como referencia histórica.
