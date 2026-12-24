@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Editoriales</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#F2C230}a:hover{color:#FFD95C}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0B1020; color: #EEF1F8; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+  <div style="flex: 1 1 232px; background: #111830; border-right: 1px solid #232D4D">
+    <dc-import name="Sidebar" active="editoriales" hint-size="232px,900px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 22px">
+
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px">
+        <h1 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 28px">Editoriales</h1>
+        <span style="color: #AEB8D0">9 editoriales · 14 colecciones</span>
+      </div>
+      <button type="button" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #F2C230; color: #1A1400; font: inherit; font-weight: 600; cursor: pointer">+ Nueva editorial</button>
+    </header>
+
+    <section aria-label="Reparto de la colección por editorial" style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+      <h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 17px">Reparto de tus cartas</h2>
+      <div role="img" aria-label="Panini 48 %, Mundicromo 28 %, Topps 16 %, Ediciones Este 8 %" style="display: flex; height: 18px; gap: 3px">
+        <sc-for list="{{share}}" as="s" hint-placeholder-count="4">
+          <div style="flex: {{s.n}}; border-radius: 4px; background: {{s.c}}"></div>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 20px">
+        <sc-for list="{{share}}" as="s" hint-placeholder-count="4">
+          <span style="display: inline-flex; align-items: center; gap: 8px">
+            <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: {{s.c}}"></span>
+            <span>{{s.name}}</span>
+            <span style="color: #AEB8D0">{{s.pct}}</span>
+          </span>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-label="Listado de editoriales" style="overflow-x: auto; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+      <table style="width: 100%; min-width: 760px; border-collapse: collapse; text-align: left">
+        <thead>
+          <tr style="color: #AEB8D0; font-size: 12px">
+            <th scope="col" style="padding: 14px 20px; font-weight: 600">Editorial</th>
+            <th scope="col" style="padding: 14px 16px; font-weight: 600">País</th>
+            <th scope="col" style="padding: 14px 16px; font-weight: 600; text-align: right">Colecciones</th>
+            <th scope="col" style="padding: 14px 16px; font-weight: 600; text-align: right">Cartas</th>
+            <th scope="col" style="padding: 14px 16px; font-weight: 600">Completado</th>
+            <th scope="col" style="padding: 14px 20px; font-weight: 600; text-align: right">Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{eds}}" as="e" hint-placeholder-count="9">
+            <tr style="border-top: 1px solid #232D4D">
+              <td style="padding: 14px 20px">
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 8px; background: {{e.tone}}; display: flex; align-items: center; justify-content: center; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 13px; color: #FFFFFF">{{e.ini}}</span>
+                  <a href="Biblioteca.dc.html" style="font-weight: 600; color: #EEF1F8; text-decoration: none">{{e.name}}</a>
+                </div>
+              </td>
+              <td style="padding: 14px 16px; color: #AEB8D0">{{e.country}}</td>
+              <td style="padding: 14px 16px; text-align: right">{{e.cols}}</td>
+              <td style="padding: 14px 16px; text-align: right">{{e.cards}}</td>
+              <td style="padding: 14px 16px">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <div aria-hidden="true" style="flex: 1; min-width: 80px; height: 8px; border-radius: 4px; background: #232D4D; overflow: hidden">
+                    <div style="width: {{e.pct}}; height: 100%; border-radius: 4px; background: #F2C230"></div>
+                  </div>
+                  <span style="width: 40px; text-align: right">{{e.pct}}</span>
+                </div>
+              </td>
+              <td style="padding: 14px 20px; text-align: right; font-weight: 600">{{e.value}}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tones = ['#A50044', '#004D98', '#7A5A00', '#263566'];
+    const raw = [
+      ['Panini', 'PA', 'Italia', 5, '1.204', '86%', '8.240 €'],
+      ['Mundicromo', 'MU', 'España', 2, '702', '92%', '1.150 €'],
+      ['Topps', 'TO', 'Estados Unidos', 3, '388', '71%', '2.920 €'],
+      ['Ediciones Este', 'EE', 'España', 2, '192', '30%', '3.470 €'],
+      ['Merlin', 'ME', 'Reino Unido', 1, '0', '0%', '0 €'],
+      ['Upper Deck', 'UD', 'Estados Unidos', 1, '0', '0%', '0 €'],
+      ['Futera', 'FU', 'Emiratos Árabes Unidos', 0, '0', '0%', '0 €'],
+      ['Editorial Fher', 'FH', 'España', 0, '0', '0%', '0 €'],
+      ['Ediciones Maga', 'MA', 'España', 0, '0', '0%', '0 €']
+    ];
+    return {
+      eds: raw.map((r, i) => ({ name: r[0], ini: r[1], country: r[2], cols: r[3], cards: r[4], pct: r[5], value: r[6], tone: tones[i % 4] })),
+      share: [
+        { name: 'Panini', n: 48, pct: '48 %', c: '#F2C230' },
+        { name: 'Mundicromo', n: 28, pct: '28 %', c: '#5B8DEF' },
+        { name: 'Topps', n: 16, pct: '16 %', c: '#D6457E' },
+        { name: 'Ediciones Este', n: 8, pct: '8 %', c: '#C9D1E4' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Economía</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#F2C230}a:hover{color:#FFD95C}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0B1020; color: #EEF1F8; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+  <div style="flex: 1 1 232px; background: #111830; border-right: 1px solid #232D4D">
+    <dc-import name="Sidebar" active="economia" hint-size="232px,900px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 22px">
+
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px">
+        <h1 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 28px">Economía</h1>
+        <span style="color: #AEB8D0">Compras, ventas, cambios y valoraciones</span>
+      </div>
+      <label style="display: flex; align-items: center; gap: 8px; color: #AEB8D0">Periodo
+        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #2E3A60; border-radius: 10px; background: #131A2E; color: #EEF1F8; font: inherit">
+          <option>Últimos 12 meses</option>
+          <option>Este año</option>
+          <option>Todo el historial</option>
+        </select>
+      </label>
+      <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #2E3A60; border-radius: 10px; background: #131A2E; color: #EEF1F8; font: inherit; font-weight: 500; cursor: pointer">Exportar Excel</button>
+      <button type="button" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #F2C230; color: #1A1400; font: inherit; font-weight: 600; cursor: pointer">+ Nueva transacción</button>
+    </header>
+
+    <section aria-label="Indicadores" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px">
+      <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #AEB8D0">{{k.label}}</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 28px; color: {{k.color}}">{{k.value}}</span>
+          <span style="font-size: 13px; color: #AEB8D0">{{k.note}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px">
+      <section style="flex: 3 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 17px">Compras y ventas por mes</h2>
+          <div style="display: flex; gap: 16px; font-size: 13px">
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #2F5FB8"></span>Compras</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #F2C230"></span>Ventas</span>
+          </div>
+        </div>
+        <div role="img" aria-label="Gráfico de barras mensual: las compras superan a las ventas todos los meses salvo julio" style="display: flex; align-items: flex-end; gap: 12px; height: 190px; border-bottom: 1px solid #2E3A60">
+          <sc-for list="{{months}}" as="m" hint-placeholder-count="12">
+            <div style="flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 100%">
+              <div style="flex: 1; max-width: 18px; height: {{m.buy}}; border-radius: 4px 4px 0 0; background: #2F5FB8"></div>
+              <div style="flex: 1; max-width: 18px; height: {{m.sell}}; border-radius: 4px 4px 0 0; background: #F2C230"></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 12px">
+          <sc-for list="{{months}}" as="m" hint-placeholder-count="12">
+            <span style="flex: 1; text-align: center; font-size: 11px; color: #AEB8D0">{{m.l}}</span>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 20px; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+        <h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 17px">Cartas de mayor valor</h2>
+        <sc-for list="{{top}}" as="t" hint-placeholder-count="5">
+          <a href="Carta.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid #232D4D; color: #EEF1F8; text-decoration: none">
+            <span style="flex: none; width: 20px; font-family: 'Archivo', sans-serif; font-weight: 700; color: #AEB8D0">{{t.pos}}</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+              <span style="font-weight: 600">{{t.name}}</span>
+              <span style="font-size: 12px; color: #AEB8D0">{{t.col}}</span>
+            </span>
+            <span style="display: flex; flex-direction: column; align-items: flex-end">
+              <span style="font-family: 'Archivo', sans-serif; font-weight: 700">{{t.value}}</span>
+              <span style="font-size: 12px; color: #4CCB8F">{{t.gain}}</span>
+            </span>
+          </a>
+        </sc-for>
+      </section>
+    </div>
+
+    <section style="display: flex; flex-direction: column; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E; overflow: hidden">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 20px">
+        <h2 style="flex: 1; margin: 0; font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 17px">Transacciones</h2>
+        <div role="group" aria-label="Tipo de transacción" style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+            <button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 40px; padding: 0 14px; border: 1px solid {{t.border}}; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; color: {{t.color}}; background: {{t.bg}}">{{t.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; min-width: 760px; border-collapse: collapse; text-align: left">
+          <thead>
+            <tr style="color: #AEB8D0; font-size: 12px">
+              <th scope="col" style="padding: 10px 20px; font-weight: 600">Fecha</th>
+              <th scope="col" style="padding: 10px 12px; font-weight: 600">Tipo</th>
+              <th scope="col" style="padding: 10px 12px; font-weight: 600">Concepto</th>
+              <th scope="col" style="padding: 10px 12px; font-weight: 600">Contraparte</th>
+              <th scope="col" style="padding: 10px 12px; font-weight: 600; text-align: right">Cartas</th>
+              <th scope="col" style="padding: 10px 20px; font-weight: 600; text-align: right">Importe</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{txs}}" as="x" hint-placeholder-count="7">
+              <tr style="border-top: 1px solid #232D4D">
+                <td style="padding: 12px 20px; color: #AEB8D0; white-space: nowrap">{{x.date}}</td>
+                <td style="padding: 12px 12px"><span style="padding: 3px 9px; border-radius: 6px; background: #1E2848; font-size: 12px; font-weight: 600; color: {{x.color}}">{{x.kind}}</span></td>
+                <td style="padding: 12px 12px; font-weight: 500">{{x.what}}</td>
+                <td style="padding: 12px 12px; color: #AEB8D0">{{x.who}}</td>
+                <td style="padding: 12px 12px; text-align: right">{{x.n}}</td>
+                <td style="padding: 12px 20px; text-align: right; font-family: 'Archivo', sans-serif; font-weight: 600; color: {{x.color}}">{{x.amount}}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <div style="padding: 12px 20px; border-top: 1px solid #232D4D; color: #AEB8D0">Página 1 de 23 · 50 transacciones por página</div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { kind: 'Todas' };
+  }
+  renderVals() {
+    const kind = this.state.kind;
+    const buy = [140, 95, 210, 60, 180, 130, 90, 40, 220, 160, 110, 150];
+    const sell = [30, 45, 20, 55, 70, 25, 60, 85, 40, 35, 90, 48];
+    const labels = ['dic', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov'];
+    const months = labels.map((l, i) => ({ l, buy: Math.round(buy[i] / 220 * 170) + 'px', sell: Math.round(sell[i] / 220 * 170) + 'px' }));
+    months[7].sell = Math.round(85 / 220 * 170) + 'px';
+    const color = { Compra: '#FF9C8A', Venta: '#4CCB8F', Cambio: '#7FB0FF' };
+    const raw = [
+      ['13 nov 2026', 'Compra', 'Lamine Yamal · Diamante', 'Todocolección', 1, '−42,00 €'],
+      ['12 nov 2026', 'Venta', 'Lote repetidas Megacracks', 'Wallapop', 12, '+18,50 €'],
+      ['10 nov 2026', 'Cambio', 'Gavi Refractor por 3 repetidas', 'En persona', 4, '0,00 €'],
+      ['6 nov 2026', 'Compra', 'Caja 50 sobres Adrenalyn XL', 'Quiosco', 300, '−60,00 €'],
+      ['2 nov 2026', 'Venta', 'Pedri · Súper Crack', 'eBay', 1, '+14,00 €'],
+      ['28 oct 2026', 'Compra', 'Marc Bernal · Rookie', 'Feria del coleccionismo', 1, '−16,00 €'],
+      ['21 oct 2026', 'Cambio', '8 básicas por 8 básicas', 'Mercadillo', 16, '0,00 €']
+    ];
+    const txs = raw.filter((r) => kind === 'Todas' || r[1] === kind).map((r) => ({
+      date: r[0], kind: r[1], what: r[2], who: r[3], n: r[4], amount: r[5], color: color[r[1]]
+    }));
+    const tabs = ['Todas', 'Compra', 'Venta', 'Cambio'].map((id) => ({
+      label: id === 'Todas' ? id : id + 's',
+      on: id === kind ? 'true' : 'false',
+      color: id === kind ? '#FFFFFF' : '#C9D1E4',
+      bg: id === kind ? '#A50044' : 'transparent',
+      border: id === kind ? '#A50044' : '#2E3A60',
+      pick: () => this.setState({ kind: id })
+    }));
+    return {
+      months, txs, tabs,
+      kpis: [
+        { label: 'Invertido', value: '11.870 €', note: '1.585 € en los últimos 12 meses', color: '#EEF1F8' },
+        { label: 'Vendido', value: '2.140 €', note: '603 € en los últimos 12 meses', color: '#EEF1F8' },
+        { label: 'Valor estimado', value: '18.420 €', note: '2.104 cartas valoradas', color: '#EEF1F8' },
+        { label: 'Balance', value: '+8.690 €', note: 'Valor + vendido − invertido', color: '#4CCB8F' }
+      ],
+      top: [
+        { pos: '1', name: 'Lionel Messi · Rookie', col: 'Liga Este 2005-06', value: '1.450 €', gain: '+1.130 €' },
+        { pos: '2', name: 'Ronaldinho · Base', col: 'Liga Este 2005-06', value: '180 €', gain: '+140 €' },
+        { pos: '3', name: 'Lamine Yamal · Autógrafo', col: 'Topps Chrome 24-25', value: '160 €', gain: '+65 €' },
+        { pos: '4', name: 'Rivaldo · Base', col: 'Liga Este 1999-2000', value: '95 €', gain: '+70 €' },
+        { pos: '5', name: 'Lamine Yamal · Diamante', col: 'Adrenalyn XL 25-26', value: '48 €', gain: '+6 €' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

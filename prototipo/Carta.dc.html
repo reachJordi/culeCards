@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha de carta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#F2C230}a:hover{color:#FFD95C}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0B1020; color: #EEF1F8; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+  <div style="flex: 1 1 232px; background: #111830; border-right: 1px solid #232D4D">
+    <dc-import name="Sidebar" active="biblioteca" hint-size="232px,900px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 22px">
+
+    <nav aria-label="Ruta" style="display: flex; flex-wrap: wrap; gap: 8px; color: #AEB8D0">
+      <a href="Biblioteca.dc.html" style="font-weight: 500">Biblioteca</a>
+      <span aria-hidden="true">/</span>
+      <a href="Colecciones.dc.html" style="font-weight: 500">Adrenalyn XL LaLiga 2025-26</a>
+      <span aria-hidden="true">/</span>
+      <span>Nº 64</span>
+    </nav>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+      <section aria-label="Fotografías" style="flex: 1 1 260px; max-width: 340px; display: flex; flex-direction: column; gap: 12px">
+        <div style="aspect-ratio: 5 / 7; box-sizing: border-box; padding: 20px; border: 1px solid rgba(255,255,255,0.18); border-radius: 14px; background: #A50044; display: flex; flex-direction: column; justify-content: space-between">
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 16px; color: #FFFFFF">Nº 64</span>
+          <span style="align-self: center; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 84px; color: #FFFFFF">LY</span>
+          <span style="font-size: 13px; color: #FFFFFF">Fotografía · anverso</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+          <button type="button" aria-label="Ver anverso" aria-pressed="true" style="aspect-ratio: 5 / 7; border: 2px solid #F2C230; border-radius: 8px; background: #A50044; color: #FFFFFF; font: inherit; font-size: 11px; cursor: pointer">Anverso</button>
+          <button type="button" aria-label="Ver reverso" aria-pressed="false" style="aspect-ratio: 5 / 7; border: 1px solid #2E3A60; border-radius: 8px; background: #263566; color: #FFFFFF; font: inherit; font-size: 11px; cursor: pointer">Reverso</button>
+          <button type="button" aria-label="Ver detalle" aria-pressed="false" style="aspect-ratio: 5 / 7; border: 1px solid #2E3A60; border-radius: 8px; background: #263566; color: #FFFFFF; font: inherit; font-size: 11px; cursor: pointer">Detalle</button>
+          <button type="button" style="aspect-ratio: 5 / 7; border: 1px dashed #5A6790; border-radius: 8px; background: transparent; color: #AEB8D0; font: inherit; font-size: 11px; cursor: pointer">+ Foto</button>
+        </div>
+        <span style="font-size: 12px; color: #AEB8D0">3 archivos WebP · 1,4 MB · guardados en la carpeta de datos, con miniatura de 320 px para los listados.</span>
+      </section>
+
+      <div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+        <header style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px">
+          <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <span style="padding: 3px 10px; border-radius: 6px; background: #F2C230; color: #1A1400; font-size: 12px; font-weight: 600">Diamante</span>
+              <span style="padding: 3px 10px; border-radius: 6px; background: #1E2848; color: #EEF1F8; font-size: 12px; font-weight: 600">En colección · 1 ejemplar</span>
+            </div>
+            <h1 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.15">Lamine Yamal</h1>
+            <span style="color: #AEB8D0">Adrenalyn XL LaLiga 2025-26 · Panini · Nº 64</span>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #2E3A60; border-radius: 10px; background: #131A2E; color: #EEF1F8; font: inherit; font-weight: 500; cursor: pointer">Editar</button>
+            <button type="button" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #F2C230; color: #1A1400; font: inherit; font-weight: 600; cursor: pointer">+ Añadir ejemplar</button>
+          </div>
+        </header>
+
+        <section aria-label="Datos de la carta" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; border: 1px solid #232D4D; border-radius: 12px; background: #232D4D; overflow: hidden">
+          <sc-for list="{{meta}}" as="m" hint-placeholder-count="8">
+            <div style="display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; background: #131A2E">
+              <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #AEB8D0">{{m.k}}</span>
+              <span style="font-weight: 500">{{m.v}}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+            <h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 17px">Características personalizadas</h2>
+            <a href="Configuracion.dc.html" style="font-size: 13px; font-weight: 500">Gestionar campos</a>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{traits}}" as="t" hint-placeholder-count="5">
+              <span style="display: inline-flex; gap: 6px; padding: 7px 12px; border: 1px solid #2E3A60; border-radius: 8px; background: #131A2E">
+                <span style="color: #AEB8D0">{{t.k}}</span>
+                <span style="font-weight: 600">{{t.v}}</span>
+              </span>
+            </sc-for>
+            <button type="button" style="min-height: 36px; padding: 0 12px; border: 1px dashed #5A6790; border-radius: 8px; background: transparent; color: #F2C230; font: inherit; font-weight: 500; cursor: pointer">+ Añadir característica</button>
+          </div>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 17px">Ejemplares</h2>
+          <div style="overflow-x: auto; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+            <table style="width: 100%; min-width: 620px; border-collapse: collapse; text-align: left">
+              <thead>
+                <tr style="color: #AEB8D0; font-size: 12px">
+                  <th scope="col" style="padding: 12px 16px; font-weight: 600">Ejemplar</th>
+                  <th scope="col" style="padding: 12px 16px; font-weight: 600">Estado</th>
+                  <th scope="col" style="padding: 12px 16px; font-weight: 600">Ubicación</th>
+                  <th scope="col" style="padding: 12px 16px; font-weight: 600">Adquisición</th>
+                  <th scope="col" style="padding: 12px 16px; font-weight: 600; text-align: right">Coste</th>
+                  <th scope="col" style="padding: 12px 16px; font-weight: 600; text-align: right">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-top: 1px solid #232D4D">
+                  <td style="padding: 14px 16px; font-weight: 600">#1 · principal</td>
+                  <td style="padding: 14px 16px">Perfecta</td>
+                  <td style="padding: 14px 16px">Archivador 3 · hoja 12</td>
+                  <td style="padding: 14px 16px">Compra · 13 nov 2026</td>
+                  <td style="padding: 14px 16px; text-align: right">42,00 €</td>
+                  <td style="padding: 14px 16px; text-align: right; font-weight: 600; color: #4CCB8F">48,00 €</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <section style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+              <h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 17px">Valoraciones</h2>
+              <button type="button" style="min-height: 32px; border: 0; background: transparent; color: #F2C230; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">+ Nueva valoración</button>
+            </div>
+            <sc-for list="{{vals}}" as="v" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid #232D4D">
+                <span style="flex: 1; min-width: 0">{{v.when}} <span style="color: #AEB8D0">· {{v.src}}</span></span>
+                <span style="font-family: 'Archivo', sans-serif; font-weight: 600">{{v.amount}}</span>
+              </div>
+            </sc-for>
+            <span style="font-size: 12px; color: #AEB8D0">Consulta de precios de mercado: opcional, requiere Internet y está desactivada.</span>
+          </section>
+
+          <section style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+            <h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 17px">Historial</h2>
+            <sc-for list="{{log}}" as="l" hint-placeholder-count="4">
+              <div style="display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid #232D4D">
+                <span style="flex: none; width: 92px; color: #AEB8D0">{{l.when}}</span>
+                <span style="flex: 1; min-width: 0">{{l.what}}</span>
+              </div>
+            </sc-for>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      meta: [
+        { k: 'Jugador', v: 'Lamine Yamal' },
+        { k: 'Colección', v: 'Adrenalyn XL LaLiga' },
+        { k: 'Temporada', v: '2025-26' },
+        { k: 'Editorial', v: 'Panini' },
+        { k: 'Número', v: '64' },
+        { k: 'Tipo', v: 'Diamante' },
+        { k: 'Posición', v: 'Extremo derecho' },
+        { k: 'Añadida', v: '13 nov 2026' }
+      ],
+      traits: [
+        { k: 'Acabado', v: 'Holográfico' },
+        { k: 'Numerada', v: 'No' },
+        { k: 'Firmada', v: 'No' },
+        { k: 'Idioma', v: 'Español' },
+        { k: 'Procedencia', v: 'Sobre' }
+      ],
+      vals: [
+        { when: '13 nov 2026', src: 'Manual', amount: '48,00 €' },
+        { when: '2 nov 2026', src: 'Venta vista en Todocolección', amount: '45,00 €' },
+        { when: '20 oct 2026', src: 'Manual', amount: '40,00 €' }
+      ],
+      log: [
+        { when: '13 nov 2026', what: 'Ejemplar #1 añadido por compra (42,00 €)' },
+        { when: '13 nov 2026', what: '3 fotografías añadidas' },
+        { when: '13 nov 2026', what: 'Retirada de la wantlist' },
+        { when: '4 oct 2026', what: 'Añadida a la wantlist con prioridad alta' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

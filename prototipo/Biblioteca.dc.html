@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Biblioteca</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#F2C230}a:hover{color:#FFD95C}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0B1020; color: #EEF1F8; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+  <div style="flex: 1 1 232px; background: #111830; border-right: 1px solid #232D4D">
+    <dc-import name="Sidebar" active="biblioteca" hint-size="232px,900px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px">
+        <h1 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 28px">Biblioteca</h1>
+        <span style="color: #AEB8D0">2.486 cartas · 3.112 ejemplares</span>
+      </div>
+      <label style="flex: 1 1 280px; max-width: 380px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #2E3A60; border-radius: 10px; background: #131A2E">
+        <svg aria-hidden="true" viewBox="0 0 24 24" style="width: 16px; height: 16px; fill: none; stroke: #AEB8D0; stroke-width: 2; stroke-linecap: round"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4"></path></svg>
+        <input type="search" aria-label="Buscar en la biblioteca" placeholder="Buscar por jugador, número, colección…" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #EEF1F8; font: inherit">
+      </label>
+      <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #2E3A60; border-radius: 10px; background: #131A2E; color: #EEF1F8; font: inherit; font-weight: 500; cursor: pointer">Importar CSV / Excel</button>
+      <a href="Carta.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #F2C230; color: #1A1400; font-weight: 600; text-decoration: none">+ Añadir carta</a>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <div role="group" aria-label="Estado en la colección" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+          <button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; color: {{t.color}}; background: {{t.bg}}">{{t.label}} <span style="font-weight: 400">{{t.count}}</span></button>
+        </sc-for>
+      </div>
+      <span style="flex: 1"></span>
+      <label style="display: flex; align-items: center; gap: 8px; color: #AEB8D0">Ordenar
+        <select style="min-height: 44px; padding: 0 12px; border: 1px solid #2E3A60; border-radius: 10px; background: #131A2E; color: #EEF1F8; font: inherit">
+          <option>Añadidas recientemente</option>
+          <option>Número de carta</option>
+          <option>Jugador (A–Z)</option>
+          <option>Valor estimado</option>
+        </select>
+      </label>
+      <div role="group" aria-label="Vista" style="display: flex; gap: 4px; padding: 4px; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+        <button type="button" aria-pressed="true" aria-label="Vista de cuadrícula" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: #2A3660; color: #FFFFFF; cursor: pointer">
+          <svg aria-hidden="true" viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"></path></svg>
+        </button>
+        <button type="button" aria-pressed="false" aria-label="Vista de lista" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: #AEB8D0; cursor: pointer">
+          <svg aria-hidden="true" viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <aside aria-label="Filtros" style="flex: 1 1 200px; max-width: 260px; display: flex; flex-direction: column; gap: 18px; padding: 18px; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+        <div style="display: flex; align-items: baseline; justify-content: space-between">
+          <h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 15px">Filtros</h2>
+          <button type="button" style="min-height: 32px; border: 0; background: transparent; color: #F2C230; font: inherit; font-size: 13px; cursor: pointer">Limpiar</button>
+        </div>
+        <sc-for list="{{facets}}" as="f" hint-placeholder-count="4">
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px">
+            <legend style="padding: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #AEB8D0">{{f.title}}</legend>
+            <sc-for list="{{f.opts}}" as="o" hint-placeholder-count="4">
+              <label style="display: flex; align-items: center; gap: 10px; min-height: 32px; cursor: pointer">
+                <input type="checkbox" style="width: 16px; height: 16px; accent-color: #F2C230">
+                <span style="flex: 1">{{o.label}}</span>
+                <span style="font-size: 12px; color: #AEB8D0">{{o.n}}</span>
+              </label>
+            </sc-for>
+          </fieldset>
+        </sc-for>
+      </aside>
+
+      <section aria-label="Cartas" style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px">
+          <sc-for list="{{cards}}" as="c" hint-placeholder-count="12">
+            <a href="Carta.dc.html" style="display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #EEF1F8">
+              <div style="position: relative; aspect-ratio: 5 / 7; box-sizing: border-box; padding: 10px; border: {{c.border}}; border-radius: 8px; background: {{c.bgTone}}; display: flex; flex-direction: column; justify-content: space-between">
+                <span style="font-family: 'Archivo', sans-serif; font-weight: 600; font-size: 11px; color: #FFFFFF">Nº {{c.num}}</span>
+                <span style="align-self: center; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 32px; color: {{c.iniColor}}">{{c.ini}}</span>
+                <span style="font-size: 10px; color: #FFFFFF">{{c.ed}}</span>
+                <span style="position: absolute; top: 8px; right: 8px; padding: 2px 7px; border-radius: 6px; background: #0B1020; font-size: 11px; font-weight: 600; color: {{c.badgeColor}}">{{c.badge}}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 1px">
+                <span style="font-weight: 600; line-height: 1.3">{{c.name}}</span>
+                <span style="font-size: 12px; color: #AEB8D0">{{c.type}} · {{c.val}}</span>
+              </div>
+            </a>
+          </sc-for>
+        </div>
+
+        <nav aria-label="Paginación" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid #232D4D">
+          <span style="color: #AEB8D0">Mostrando 1–60 de {{total}} · miniaturas WebP cargadas bajo demanda</span>
+          <div style="display: flex; align-items: center; gap: 6px">
+            <button type="button" disabled style="min-width: 44px; min-height: 44px; border: 1px solid #232D4D; border-radius: 8px; background: transparent; color: #8C97B3; font: inherit">Anterior</button>
+            <button type="button" aria-current="page" style="min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: #A50044; color: #FFFFFF; font: inherit; font-weight: 600">1</button>
+            <button type="button" style="min-width: 44px; min-height: 44px; border: 1px solid #232D4D; border-radius: 8px; background: transparent; color: #EEF1F8; font: inherit; cursor: pointer">2</button>
+            <button type="button" style="min-width: 44px; min-height: 44px; border: 1px solid #232D4D; border-radius: 8px; background: transparent; color: #EEF1F8; font: inherit; cursor: pointer">3</button>
+            <span style="padding: 0 4px; color: #AEB8D0">…</span>
+            <button type="button" style="min-width: 44px; min-height: 44px; border: 1px solid #232D4D; border-radius: 8px; background: transparent; color: #EEF1F8; font: inherit; cursor: pointer">42</button>
+            <button type="button" style="min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid #232D4D; border-radius: 8px; background: transparent; color: #EEF1F8; font: inherit; cursor: pointer">Siguiente</button>
+          </div>
+        </nav>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'todas' };
+  }
+  renderVals() {
+    const tab = this.state.tab;
+    const raw = [
+      ['64', 'LY', 'Lamine Yamal', 'Diamante', 'Adrenalyn XL', '42 €', '#A50044', 'tengo', 1],
+      ['59', 'PE', 'Pedri', 'Súper Crack', 'Adrenalyn XL', '15 €', '#004D98', 'rep', 3],
+      ['112', 'PC', 'Pau Cubarsí', 'Base', 'Megacracks', '1,50 €', '#263566', 'rep', 2],
+      ['27', 'GA', 'Gavi', 'Refractor', 'Topps Chrome', '28 €', '#7A5A00', 'tengo', 1],
+      ['9', 'RL', 'R. Lewandowski', 'Base', 'Megacracks', '1 €', '#004D98', 'tengo', 1],
+      ['210', 'AB', 'Alejandro Balde', 'Base', 'Mundicromo', '0,80 €', '#A50044', 'rep', 4],
+      ['71', 'RA', 'Raphinha', 'Balón de Oro', 'Adrenalyn XL', '60 €', '#7A5A00', 'falta', 0],
+      ['33', 'FL', 'Fermín López', 'Base', 'Megacracks', '1 €', '#263566', 'tengo', 1],
+      ['18', 'DO', 'Dani Olmo', 'Súper Crack', 'Adrenalyn XL', '9 €', '#004D98', 'falta', 0],
+      ['5', 'IM', 'Iñigo Martínez', 'Base', 'Mundicromo', '0,50 €', '#A50044', 'tengo', 1],
+      ['44', 'JK', 'Jules Koundé', 'Refractor', 'Topps Chrome', '12 €', '#7A5A00', 'tengo', 1],
+      ['101', 'MC', 'Marc Casadó', 'Rookie', 'Megacracks', '6 €', '#263566', 'rep', 2],
+      ['3', 'RA', 'Ronald Araújo', 'Base', 'Adrenalyn XL', '0,60 €', '#A50044', 'tengo', 1],
+      ['150', 'FT', 'Ferran Torres', 'Base', 'Megacracks', '0,80 €', '#004D98', 'falta', 0],
+      ['88', 'MB', 'Marc Bernal', 'Rookie', 'Topps Chrome', '18 €', '#7A5A00', 'tengo', 1],
+      ['21', 'FJ', 'Frenkie de Jong', 'Súper Crack', 'Adrenalyn XL', '7 €', '#004D98', 'tengo', 1],
+      ['14', 'EG', 'Eric García', 'Base', 'Mundicromo', '0,50 €', '#263566', 'rep', 2],
+      ['1', 'JG', 'Joan García', 'Base', 'Megacracks', '1,20 €', '#A50044', 'tengo', 1]
+    ];
+    const all = raw.map((r) => {
+      const missing = r[7] === 'falta';
+      return {
+        num: r[0], ini: r[1], name: r[2], type: r[3], ed: r[4], val: r[5], status: r[7],
+        bgTone: missing ? '#131A2E' : r[6],
+        border: missing ? '1px dashed #5A6790' : '1px solid rgba(255,255,255,0.16)',
+        iniColor: missing ? '#8C97B3' : '#FFFFFF',
+        badge: missing ? 'Falta' : '×' + r[8],
+        badgeColor: missing ? '#FF9C8A' : (r[8] > 1 ? '#F2C230' : '#EEF1F8')
+      };
+    });
+    const match = (c) => tab === 'todas' || (tab === 'tengo' && c.status !== 'falta') || c.status === tab;
+    const tabs = [
+      { id: 'todas', label: 'Todas', count: '2.486' },
+      { id: 'tengo', label: 'Las tengo', count: '2.104' },
+      { id: 'rep', label: 'Repetidas', count: '318' },
+      { id: 'falta', label: 'Me faltan', count: '382' }
+    ].map((t) => ({
+      label: t.label, count: t.count,
+      on: t.id === tab ? 'true' : 'false',
+      color: t.id === tab ? '#FFFFFF' : '#C9D1E4',
+      bg: t.id === tab ? '#A50044' : 'transparent',
+      pick: () => this.setState({ tab: t.id })
+    }));
+    const totals = { todas: '2.486', tengo: '2.104', rep: '318', falta: '382' };
+    return {
+      tabs,
+      total: totals[tab],
+      cards: all.filter(match),
+      facets: [
+        { title: 'Colección', opts: [{ label: 'Adrenalyn XL 25-26', n: 468 }, { label: 'Megacracks 25-26', n: 396 }, { label: 'Topps Chrome 24-25', n: 200 }, { label: 'Las Fichas 23-24', n: 702 }] },
+        { title: 'Editorial', opts: [{ label: 'Panini', n: 1204 }, { label: 'Topps', n: 388 }, { label: 'Mundicromo', n: 702 }, { label: 'Ediciones Este', n: 192 }] },
+        { title: 'Tipo de carta', opts: [{ label: 'Base', n: 1890 }, { label: 'Especial', n: 412 }, { label: 'Rookie', n: 96 }, { label: 'Firmada', n: 14 }] },
+        { title: 'Estado', opts: [{ label: 'Perfecta', n: 1420 }, { label: 'Buena', n: 902 }, { label: 'Con defectos', n: 164 }] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

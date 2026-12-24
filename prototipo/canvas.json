@@ -1,0 +1,32 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-13T10:00:00Z"},
+  "title": "CULÉ CARDS",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1040, "title": "Dashboard", "expand": "fill", "is_interactive": true},
+    "Biblioteca.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 1100, "title": "Biblioteca", "expand": "fill", "is_interactive": true},
+    "Carta.dc.html": {"x": 3040, "y": 0, "w": 1440, "h": 1100, "title": "Ficha de carta", "expand": "fill", "is_interactive": true},
+    "Colecciones.dc.html": {"x": 4560, "y": 0, "w": 1440, "h": 1000, "title": "Colecciones", "expand": "fill", "is_interactive": true},
+    "Jugadores.dc.html": {"x": 0, "y": 1500, "w": 1440, "h": 1000, "title": "Jugadores", "expand": "fill", "is_interactive": true},
+    "Editoriales.dc.html": {"x": 1520, "y": 1500, "w": 1440, "h": 1000, "title": "Editoriales", "expand": "fill", "is_interactive": true},
+    "Repetidas.dc.html": {"x": 3040, "y": 1500, "w": 1440, "h": 1000, "title": "Repetidas", "expand": "fill", "is_interactive": true},
+    "Wantlist.dc.html": {"x": 4560, "y": 1500, "w": 1440, "h": 1000, "title": "Wantlist", "expand": "fill", "is_interactive": true},
+    "Economia.dc.html": {"x": 0, "y": 3000, "w": 1440, "h": 1060, "title": "Economía", "expand": "fill", "is_interactive": true},
+    "Configuracion.dc.html": {"x": 1520, "y": 3000, "w": 1440, "h": 1100, "title": "Configuración", "expand": "fill", "is_interactive": true},
+    "Backups.dc.html": {"x": 3040, "y": 3000, "w": 1440, "h": 1060, "title": "Copias de seguridad", "expand": "fill", "is_interactive": true},
+    "Sidebar.dc.html": {"x": 4560, "y": 3000, "w": 240, "h": 900, "title": "Componente · Navegación lateral", "is_interactive": true}
+  },
+  "order": [
+    "Main.dc.html", "Biblioteca.dc.html", "Carta.dc.html", "Colecciones.dc.html",
+    "Jugadores.dc.html", "Editoriales.dc.html", "Repetidas.dc.html", "Wantlist.dc.html",
+    "Economia.dc.html", "Configuracion.dc.html", "Backups.dc.html", "Sidebar.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -280, "text": "Colección", "kind": "title1", "maxW": 6000},
+    "t2": {"x": 0, "y": 1220, "text": "Catálogo y mercado", "kind": "title1", "maxW": 6000},
+    "t3": {"x": 0, "y": 2720, "text": "Gestión y sistema", "kind": "title1", "maxW": 6000}
+  },
+  "designSystems": []
+}

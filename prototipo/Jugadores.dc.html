@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Jugadores</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#F2C230}a:hover{color:#FFD95C}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0B1020; color: #EEF1F8; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+  <div style="flex: 1 1 232px; background: #111830; border-right: 1px solid #232D4D">
+    <dc-import name="Sidebar" active="jugadores" hint-size="232px,900px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 22px">
+
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px">
+        <h1 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 28px">Jugadores</h1>
+        <span style="color: #AEB8D0">412 jugadores con cartas en tu catálogo</span>
+      </div>
+      <label style="flex: 1 1 260px; max-width: 340px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #2E3A60; border-radius: 10px; background: #131A2E">
+        <svg aria-hidden="true" viewBox="0 0 24 24" style="width: 16px; height: 16px; fill: none; stroke: #AEB8D0; stroke-width: 2; stroke-linecap: round"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4"></path></svg>
+        <input type="search" aria-label="Buscar jugador" placeholder="Buscar jugador…" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #EEF1F8; font: inherit">
+      </label>
+      <button type="button" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #F2C230; color: #1A1400; font: inherit; font-weight: 600; cursor: pointer">+ Nuevo jugador</button>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section aria-label="Listado de jugadores" style="flex: 3 1 480px; min-width: 0; display: flex; flex-direction: column; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E; overflow: hidden">
+        <div style="display: flex; gap: 12px; padding: 12px 16px; color: #AEB8D0; font-size: 12px; font-weight: 600">
+          <span style="flex: 1">Jugador</span>
+          <span style="width: 110px">Posición</span>
+          <span style="width: 70px; text-align: right">Cartas</span>
+          <span style="width: 70px; text-align: right">Tengo</span>
+          <span style="width: 80px; text-align: right">Valor</span>
+        </div>
+        <sc-for list="{{players}}" as="p" hint-placeholder-count="10">
+          <button type="button" aria-pressed="{{p.on}}" onClick="{{p.pick}}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border: 0; border-top: 1px solid #232D4D; background: {{p.bg}}; color: #EEF1F8; font: inherit; text-align: left; cursor: pointer">
+            <span style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px">
+              <span aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 50%; background: {{p.tone}}; display: flex; align-items: center; justify-content: center; font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 12px; color: #FFFFFF">{{p.ini}}</span>
+              <span style="font-weight: 600">{{p.name}}</span>
+            </span>
+            <span style="width: 110px; color: #AEB8D0">{{p.pos}}</span>
+            <span style="width: 70px; text-align: right">{{p.cards}}</span>
+            <span style="width: 70px; text-align: right">{{p.have}}</span>
+            <span style="width: 80px; text-align: right; font-weight: 600">{{p.value}}</span>
+          </button>
+        </sc-for>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid #232D4D; color: #AEB8D0">
+          <span>1–25 de 412</span>
+          <div style="display: flex; gap: 6px">
+            <button type="button" disabled style="min-height: 44px; padding: 0 12px; border: 1px solid #232D4D; border-radius: 8px; background: transparent; color: #8C97B3; font: inherit">Anterior</button>
+            <button type="button" style="min-height: 44px; padding: 0 12px; border: 1px solid #232D4D; border-radius: 8px; background: transparent; color: #EEF1F8; font: inherit; cursor: pointer">Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+      <aside aria-label="Ficha del jugador" style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 22px; border: 1px solid #232D4D; border-radius: 12px; background: #131A2E">
+        <div style="display: flex; align-items: center; gap: 16px">
+          <span aria-hidden="true" style="flex: none; width: 64px; height: 64px; border-radius: 50%; background: {{sel.tone}}; display: flex; align-items: center; justify-content: center; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 22px; color: #FFFFFF">{{sel.ini}}</span>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h2 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 22px">{{sel.name}}</h2>
+            <span style="color: #AEB8D0">{{sel.pos}} · {{sel.years}}</span>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <div style="display: flex; flex-direction: column; padding: 12px; border-radius: 10px; background: #0B1020">
+            <span style="font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 20px">{{sel.cards}}</span>
+            <span style="font-size: 12px; color: #AEB8D0">Cartas</span>
+          </div>
+          <div style="display: flex; flex-direction: column; padding: 12px; border-radius: 10px; background: #0B1020">
+            <span style="font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 20px">{{sel.have}}</span>
+            <span style="font-size: 12px; color: #AEB8D0">Las tengo</span>
+          </div>
+          <div style="display: flex; flex-direction: column; padding: 12px; border-radius: 10px; background: #0B1020">
+            <span style="font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 20px">{{sel.value}}</span>
+            <span style="font-size: 12px; color: #AEB8D0">Valor</span>
+          </div>
+        </div>
+        <h3 style="margin: 0; font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 15px">Cartas por colección</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px">
+          <sc-for list="{{selCards}}" as="c" hint-placeholder-count="6">
+            <a href="Carta.dc.html" style="display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #EEF1F8">
+              <div style="aspect-ratio: 5 / 7; box-sizing: border-box; padding: 8px; border: {{c.border}}; border-radius: 6px; background: {{c.tone}}; display: flex; flex-direction: column; justify-content: space-between">
+                <span style="font-family: 'Archivo', sans-serif; font-weight: 600; font-size: 10px; color: #FFFFFF">Nº {{c.num}}</span>
+                <span style="font-size: 10px; color: #FFFFFF">{{c.state}}</span>
+              </div>
+              <span style="font-size: 12px; line-height: 1.3">{{c.col}}</span>
+            </a>
+          </sc-for>
+        </div>
+        <a href="Biblioteca.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #2E3A60; border-radius: 10px; color: #EEF1F8; font-weight: 500; text-decoration: none">Ver todas sus cartas en la biblioteca</a>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 0 };
+  }
+  renderVals() {
+    const tones = ['#A50044', '#004D98', '#263566', '#7A5A00'];
+    const raw = [
+      ['Lamine Yamal', 'LY', 'Extremo', '2023–hoy', 38, 29, '1.240 €'],
+      ['Pedri', 'PE', 'Centrocampista', '2020–hoy', 44, 37, '620 €'],
+      ['Gavi', 'GA', 'Centrocampista', '2021–hoy', 31, 24, '410 €'],
+      ['Robert Lewandowski', 'RL', 'Delantero', '2022–hoy', 36, 30, '380 €'],
+      ['Pau Cubarsí', 'PC', 'Defensa', '2024–hoy', 19, 15, '290 €'],
+      ['Raphinha', 'RA', 'Extremo', '2022–hoy', 33, 25, '340 €'],
+      ['Alejandro Balde', 'AB', 'Defensa', '2022–hoy', 22, 20, '95 €'],
+      ['Frenkie de Jong', 'FJ', 'Centrocampista', '2019–hoy', 41, 36, '210 €'],
+      ['Fermín López', 'FL', 'Centrocampista', '2023–hoy', 17, 12, '120 €'],
+      ['Ronald Araújo', 'RA', 'Defensa', '2020–hoy', 28, 26, '110 €']
+    ];
+    const sel = this.state.sel;
+    const players = raw.map((r, i) => ({
+      name: r[0], ini: r[1], pos: r[2], years: r[3], cards: r[4], have: r[5], value: r[6],
+      tone: tones[i % 4],
+      on: i === sel ? 'true' : 'false',
+      bg: i === sel ? '#1E2848' : 'transparent',
+      pick: () => this.setState({ sel: i })
+    }));
+    const s = players[sel];
+    const cols = ['Adrenalyn XL 25-26', 'Megacracks 25-26', 'Topps Chrome 24-25', 'Las Fichas 23-24', 'Adrenalyn XL 24-25', 'Match Attax 23-24'];
+    const selCards = cols.map((col, i) => {
+      const missing = (i + sel) % 4 === 3;
+      return {
+        col, num: String(12 + i * 17 + sel * 3),
+        tone: missing ? '#131A2E' : tones[(i + sel) % 4],
+        border: missing ? '1px dashed #5A6790' : '1px solid rgba(255,255,255,0.16)',
+        state: missing ? 'Falta' : 'En colección'
+      };
+    });
+    return { players, sel: s, selCards };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.log
+release/
+
+# Datos locales y secretos: nunca en el repositorio
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.db
+*.db-shm
+*.db-wal
+*.ccbak
+*.ccbak.verified
+data/
+portable.flag
