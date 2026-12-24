@@ -222,37 +222,79 @@ export function Modal({
   children,
   footer,
   width = 560,
+  dirty,
+  savedCount = 0,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
   width?: number;
+  /** Si hay cambios sin guardar. Sin indicarlo, se detecta al escribir o elegir algo en un campo. */
+  dirty?: boolean;
+  /** Al aumentar, lo escrito hasta ahora se da por guardado (formularios que siguen abiertos tras guardar). */
+  savedCount?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const confirm = useConfirm();
+  const touched = useRef(false);
+  useEffect(() => {
+    touched.current = false;
+  }, [savedCount]);
+
+  /** Cierre accidental posible (clic fuera, Escape o ×): preguntar si se perdería algo. */
+  const requestClose = async () => {
+    if (dirty ?? touched.current) {
+      const ok = await confirm({
+        title: "¿Descartar los cambios?",
+        message: "Hay cambios sin guardar en este formulario. Si lo cierras ahora, se perderán.",
+        confirm: "Descartar",
+        cancel: "Seguir editando",
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    onClose();
+  };
+  const requestCloseRef = useRef(requestClose);
+  useEffect(() => {
+    requestCloseRef.current = requestClose;
+  });
   useEffect(() => {
     // Con varios diálogos abiertos, Escape cierra solo el de arriba (el último del documento).
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || e.defaultPrevented) return;
       const dialogs = document.querySelectorAll('[role="dialog"]');
-      if (dialogs[dialogs.length - 1] === ref.current) onClose();
+      if (dialogs[dialogs.length - 1] !== ref.current) return;
+      e.preventDefault();
+      requestCloseRef.current();
     };
     window.addEventListener("keydown", onKey);
-    const first = ref.current?.querySelector<HTMLElement>("input, select, textarea");
-    first?.focus();
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    const before = document.activeElement as HTMLElement | null;
+    // Sin campos (una confirmación), el foco pasa al diálogo: Intro no debe enviar el formulario de debajo.
+    (ref.current?.querySelector<HTMLElement>("input, select, textarea") ?? ref.current)?.focus();
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (before?.isConnected) before.focus();
+    };
+  }, []);
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(5,8,18,0.72)] px-4 py-[8vh]"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+      onMouseDown={(e) => e.target === e.currentTarget && requestClose()}
     >
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="flex w-full flex-col gap-5 rounded-2xl border border-line bg-panel p-6 shadow-2xl"
+        tabIndex={-1}
+        onInput={(e) => {
+          const el = e.target as HTMLInputElement;
+          // Ni los buscadores ni los campos de otro diálogo abierto encima cuentan como cambios.
+          if (el.type !== "search" && el.closest('[role="dialog"]') === ref.current) touched.current = true;
+        }}
+        className="flex w-full flex-col gap-5 rounded-2xl border border-line bg-panel p-6 shadow-2xl outline-none"
         style={{ maxWidth: width }}
       >
         <div className="flex items-center justify-between gap-4">
@@ -260,7 +302,7 @@ export function Modal({
           <button
             type="button"
             aria-label="Cerrar"
-            onClick={onClose}
+            onClick={requestClose}
             className="size-9 cursor-pointer rounded-lg border-0 bg-transparent text-xl text-sub hover:bg-chip"
           >
             ×
@@ -275,7 +317,7 @@ export function Modal({
 
 // ---------- Confirmación ----------
 
-type ConfirmOpts = { title: string; message: ReactNode; confirm?: string; danger?: boolean };
+type ConfirmOpts = { title: string; message: ReactNode; confirm?: string; cancel?: string; danger?: boolean };
 const ConfirmCtx = createContext<(o: ConfirmOpts) => Promise<boolean>>(async () => false);
 export const useConfirm = () => useContext(ConfirmCtx);
 
@@ -296,7 +338,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           width={460}
           footer={
             <>
-              <Button onClick={() => close(false)}>Cancelar</Button>
+              <Button onClick={() => close(false)}>{state.cancel ?? "Cancelar"}</Button>
               <Button variant={state.danger ? "danger" : "primary"} onClick={() => close(true)}>
                 {state.confirm ?? "Aceptar"}
               </Button>

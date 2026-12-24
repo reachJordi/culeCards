@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api, errorText } from "../api";
 import { useAsync, useDataVersion } from "../lib/hooks";
 import { date, DESTINATION_LABEL, money, parseEuros, todayIso, TX_LABEL } from "../lib/format";
@@ -10,11 +10,12 @@ import { Button, Chip, ErrorBanner, Field, H2, Modal, Panel, TextInput, useConfi
 import PhotoGallery from "../components/PhotoGallery";
 import { CustomValuesModal, displayValue } from "../components/CustomFields";
 import type { CopyRow, Photo } from "../types";
+import type { LibraryOrigin } from "./Biblioteca";
 
 function CopyPhotosModal({ copy, index, name, number, onClose }: { copy: CopyRow; index: number; name: string; number: string; onClose: () => void }) {
   const { data: photos } = useAsync(() => api.photosList({ kind: "copy", id: copy.id }), [copy.id]);
   return (
-    <Modal title={`Fotos del ejemplar #${index}`} onClose={onClose} width={420}>
+    <Modal title={`Fotos del ejemplar #${index}`} onClose={onClose} width={420} dirty={false}>
       {photos && (
         <PhotoGallery
           target={{ kind: "copy", id: copy.id }}
@@ -86,6 +87,10 @@ export default function Carta() {
   const { id } = useParams();
   const cardId = Number(id);
   const navigate = useNavigate();
+  // Si se llegó desde la Biblioteca, volver a la misma página, con los mismos filtros y desplazamiento.
+  const library = (useLocation().state as { library?: LibraryOrigin } | null)?.library;
+  const libraryTo = { pathname: "/biblioteca", search: library?.search ?? "" };
+  const libraryState = library ? { ...library.state, restore: true } : undefined;
   const confirm = useConfirm();
   const toast = useToast();
   const { bump } = useDataVersion();
@@ -137,7 +142,7 @@ export default function Carta() {
       await api.cardDelete(card.id);
       bump();
       toast("Carta eliminada");
-      navigate("/biblioteca");
+      navigate(libraryTo, { state: libraryState });
     } catch (e) {
       toast(errorText(e), "error");
     }
@@ -157,7 +162,7 @@ export default function Carta() {
   return (
     <>
       <nav aria-label="Ruta" className="flex flex-wrap gap-2 text-sub">
-        <Link to="/biblioteca" className="link font-medium">
+        <Link to={libraryTo} state={libraryState} className="link font-medium">
           Biblioteca
         </Link>
         <span aria-hidden>/</span>

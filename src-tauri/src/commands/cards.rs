@@ -19,6 +19,8 @@ use tauri::State;
 pub struct CardFilters {
     status: Option<String>, // todas | tengo | rep | falta
     query: Option<String>,
+    /// Temporadas de la colección; la cadena vacía equivale a «sin temporada».
+    seasons: Vec<String>,
     collection_ids: Vec<i64>,
     publisher_ids: Vec<i64>,
     card_types: Vec<String>,
@@ -29,6 +31,7 @@ pub struct CardFilters {
 #[derive(Clone, Copy, PartialEq)]
 enum Dim {
     Status,
+    Season,
     Collection,
     Publisher,
     Type,
@@ -66,6 +69,10 @@ fn build_where(f: &CardFilters, skip: Option<Dim>) -> (Vec<String>, Vec<Value>) 
     if let Some(pid) = f.player_id {
         w.push("c.player_id = ?".into());
         p.push(Value::Integer(pid));
+    }
+    if skip != Some(Dim::Season) && !f.seasons.is_empty() {
+        w.push(format!("COALESCE(co.season, '') IN ({})", placeholders(f.seasons.len())));
+        p.extend(f.seasons.iter().map(|v| Value::Text(v.clone())));
     }
     if skip != Some(Dim::Collection) && !f.collection_ids.is_empty() {
         w.push(format!("c.collection_id IN ({})", placeholders(f.collection_ids.len())));
@@ -242,6 +249,8 @@ pub struct StatusCounts {
 #[serde(rename_all = "camelCase")]
 pub struct Facets {
     status: StatusCounts,
+    /// De la más reciente a la más antigua («sin temporada», al final).
+    seasons: Vec<Facet>,
     collections: Vec<Facet>,
     publishers: Vec<Facet>,
     types: Vec<Facet>,
@@ -251,7 +260,7 @@ pub struct Facets {
 fn facet_query(conn: &Connection, f: &CardFilters, dim: Dim, select: &str, extra_join: &str, group: &str) -> R<Vec<Facet>> {
     let (w, p) = build_where(f, Some(dim));
     let sql = format!(
-        "SELECT {select} {FROM} {extra_join} {} GROUP BY {group} ORDER BY 3 DESC, 2 LIMIT 50",
+        "SELECT {select} {FROM} {extra_join} {} GROUP BY {group} ORDER BY 3 DESC, 2",
         where_sql(&w)
     );
     let rows = conn
@@ -282,6 +291,15 @@ pub async fn cards_facets(state: State<'_, AppState>, filters: CardFilters) -> R
         Ok(StatusCounts { todas: r.get(0)?, tengo: r.get(1)?, rep: r.get(2)?, falta: r.get(3)? })
     })?;
 
+    let mut seasons = facet_query(
+        &conn,
+        &filters,
+        Dim::Season,
+        "COALESCE(co.season, ''), COALESCE(co.season, 'Sin temporada'), COUNT(*)",
+        "",
+        "COALESCE(co.season, '')",
+    )?;
+    seasons.sort_by(|a, b| b.key.cmp(&a.key));
     let collections = facet_query(
         &conn,
         &filters,
@@ -300,7 +318,7 @@ pub async fn cards_facets(state: State<'_, AppState>, filters: CardFilters) -> R
         "JOIN copies cx ON cx.card_id = c.id AND cx.disposed_at IS NULL",
         "cx.condition",
     )?;
-    Ok(Facets { status, collections, publishers, types, conditions })
+    Ok(Facets { status, seasons, collections, publishers, types, conditions })
 }
 
 // ======================= Ficha =======================
@@ -709,4 +727,44 @@ pub async fn copy_delete(state: State<'_, AppState>, id: i64) -> R<()> {
     };
     remove_orphan_files(&state.paths.data_dir, &files);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn numbers(conn: &Connection, f: &CardFilters) -> Vec<String> {
+        let (w, p) = build_where(f, None);
+        conn.prepare(&format!("SELECT c.number {FROM} {} ORDER BY c.number", where_sql(&w)))
+            .unwrap()
+            .query_map(params_from_iter(p.iter()), |r| r.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    }
+
+    #[test]
+    fn filtro_por_temporada() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        db::migrate(&mut conn).unwrap();
+        conn.execute_batch(
+            "INSERT INTO publishers (id, name) VALUES (1, 'Panini');
+             INSERT INTO collections (id, publisher_id, name, season, created_at) VALUES
+               (1, 1, 'A', '2024-2025', ''), (2, 1, 'B', '2025-2026', ''), (3, 1, 'C', NULL, '');
+             INSERT INTO cards (collection_id, number, created_at, updated_at) VALUES
+               (1, '1', '', ''), (2, '2', '', ''), (3, '3', '', '');",
+        )
+        .unwrap();
+        let by = |s: &[&str]| CardFilters { seasons: s.iter().map(|v| v.to_string()).collect(), ..Default::default() };
+
+        assert_eq!(numbers(&conn, &by(&[])), ["1", "2", "3"]);
+        assert_eq!(numbers(&conn, &by(&["2025-2026"])), ["2"]);
+        assert_eq!(numbers(&conn, &by(&["2024-2025", ""])), ["1", "3"]);
+
+        // La faceta de colecciones se limita a la temporada elegida; la de temporadas no.
+        let f = by(&["2024-2025"]);
+        let n = |dim, group: &str| facet_query(&conn, &f, dim, "co.id, co.name, COUNT(*)", "", group).unwrap().len();
+        assert_eq!(n(Dim::Collection, "co.id"), 1);
+        assert_eq!(n(Dim::Season, "COALESCE(co.season, '')"), 3);
+    }
 }

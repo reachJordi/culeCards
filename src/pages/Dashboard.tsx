@@ -52,9 +52,10 @@ export default function Dashboard() {
   const prev = pts.length > 1 ? pts[pts.length - 2] : null;
   const delta = prev ? pts[pts.length - 1].valueCents - prev.valueCents : null;
 
-  const inProgress = (cols.data ?? [])
-    .map((c) => ({ ...c, target: c.totalCards ?? c.catalogCards }))
-    .filter((c) => c.target > 0)
+  const withCards = (cols.data ?? []).map((c) => ({ ...c, target: c.totalCards ?? c.catalogCards })).filter((c) => c.target > 0);
+  // Solo las que aún no están completas (mismo criterio que en Colecciones).
+  const inProgress = withCards
+    .filter((c) => c.owned < c.target)
     .sort((a, b) => pct(b.owned, b.target) - pct(a.owned, a.target))
     .slice(0, 5);
 
@@ -150,7 +151,9 @@ export default function Dashboard() {
               Ver todas
             </Link>
           </div>
-          {inProgress.length === 0 && <span className="text-sub">Sin colecciones con cartas todavía.</span>}
+          {inProgress.length === 0 && (
+            <span className="text-sub">{withCards.length ? "¡Todas tus colecciones están completas!" : "Sin colecciones con cartas todavía."}</span>
+          )}
           {inProgress.map((c) => {
             const p = pct(c.owned, c.target);
             return (

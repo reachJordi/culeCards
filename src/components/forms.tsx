@@ -77,6 +77,7 @@ export function CardFormModal({
   const q = useDebounced(player, 200);
   const { busy, error, run, setError } = useSubmit(onClose);
   const isNew = !card;
+  const [savedCount, setSavedCount] = useState(0);
 
   useEffect(() => {
     api.collectionsList().then((cs) => {
@@ -113,6 +114,7 @@ export function CardFormModal({
     );
     if (!ok) return;
     if (again) {
+      setSavedCount((n) => n + 1);
       setNumber("");
       setCost("");
       setPlayer("");
@@ -148,6 +150,7 @@ export function CardFormModal({
     <Modal
       title={isNew ? "Añadir carta" : "Editar carta"}
       onClose={onClose}
+      savedCount={savedCount}
       width={640}
       footer={
         <>
@@ -276,6 +279,7 @@ export function WantFormModal({
     <Modal
       title={entry ? "Editar en la wantlist" : "Añadir a la wantlist"}
       onClose={onClose}
+      dirty={priority !== (entry?.priority ?? 2) || undefined}
       width={480}
       footer={
         <>

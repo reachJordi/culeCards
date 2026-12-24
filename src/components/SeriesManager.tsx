@@ -45,8 +45,9 @@ export function SeriesManagerModal({ onClose }: { onClose: () => void }) {
     if (ok) run(() => api.seriesDelete(s.id), "Serie quitada");
   };
 
+  const renaming = editing && series?.some((s) => s.id === editing.id && s.name !== editing.name);
   return (
-    <Modal title="Series" onClose={onClose} width={520} footer={<Button onClick={onClose}>Cerrar</Button>}>
+    <Modal title="Series" onClose={onClose} width={520} dirty={!!newName.trim() || !!renaming} footer={<Button onClick={onClose}>Cerrar</Button>}>
       <span className="-mt-2 text-[13px] text-sub">Agrupan colecciones de una misma línea: Adrenalyn XL, Megacracks, Las Fichas de la Liga…</span>
       <form
         className="flex gap-2"

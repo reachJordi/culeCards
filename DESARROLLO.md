@@ -87,6 +87,14 @@ Evolutivo · buscador de colecciones:
 
 - Buscador por nombre en Colecciones: sin tildes ni mayúsculas, todas las palabras deben aparecer en el nombre; se guarda en la dirección (`?q=`) junto a los demás filtros y «Quitar filtros» lo borra.
 
+Evolutivo · navegación y formularios:
+
+- Biblioteca: filtros, búsqueda, orden y vista se guardan en la dirección (`estado`, `q`, `temporada`, `coleccion`, `editorial`, `tipo`, `condicion`, `jugador`, `orden`, `vista`; los múltiples, repetidos) y la página, en el estado de la navegación. Al volver de una ficha se recupera todo, también el desplazamiento. El menú lateral abre la Biblioteca sin filtros.
+- Filtro por temporada (`temporada`, de la más reciente a la más antigua) en lugar de la lista completa de colecciones; al elegir una temporada, o al llegar desde una colección, aparecen debajo las colecciones que corresponden.
+- Facetas sin el tope de 50 opciones: se muestran las 10 primeras y las marcadas, con «Ver las N opciones».
+- Dashboard: «Colecciones en curso» excluye las completas.
+- Diálogos: si hay cambios sin guardar, cerrar con clic fuera, Escape o × pide confirmación («Cancelar» cierra directamente). `Modal` lo detecta solo; `dirty` permite indicarlo y `savedCount` darlo por guardado.
+
 ## Requisitos
 
 Node 20+, Rust estable (1.77 es demasiado antiguo: `rustup update`), Visual Studio 2022 Build Tools con «Desarrollo para el escritorio con C++» y el SDK de Windows, y WebView2.

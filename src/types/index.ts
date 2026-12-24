@@ -120,6 +120,8 @@ export type SortKey = "recientes" | "numero" | "jugador";
 export interface CardFilters {
   status?: Status;
   query?: string;
+  /** Cadena vacía = sin temporada. */
+  seasons?: string[];
   collectionIds?: number[];
   publisherIds?: number[];
   cardTypes?: string[];
@@ -157,6 +159,7 @@ export interface Facet {
 }
 export interface Facets {
   status: Record<Status, number>;
+  seasons: Facet[];
   collections: Facet[];
   publishers: Facet[];
   types: Facet[];

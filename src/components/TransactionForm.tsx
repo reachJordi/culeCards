@@ -123,6 +123,7 @@ export function TransactionFormModal({
   const [cashDir, setCashDir] = useState<"none" | "paid" | "received">("none");
   const [notes, setNotes] = useState("");
   const [outLines, setOutLines] = useState<OutLine[]>(presetOut);
+  const [initialOut] = useState(outLines);
   const [inLines, setInLines] = useState<InLine[]>([]);
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -245,12 +246,16 @@ export function TransactionFormModal({
     }
   }
 
+  // Lo añadido con botones, y lo escrito antes de crear una carta desde aquí, también son cambios sin guardar.
+  const hasDraft = !editing && !!(amount || counterparty || concept || notes || inLines.length || outLines !== initialOut);
+
   const amountLabel = kind === "compra" ? "Importe pagado (€)" : kind === "venta" ? "Importe cobrado (€)" : "Importe (€)";
 
   return (
     <Modal
       title={editing ? `Editar ${TX_LABEL[kind].toLowerCase()}` : "Nueva transacción"}
       onClose={onClose}
+      dirty={hasDraft || undefined}
       width={720}
       footer={
         deleting ? (
