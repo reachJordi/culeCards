@@ -26,7 +26,7 @@ Todas usan una colección de demostración con nombres inventados.
 
 **Requisitos:** Windows 10 u 11 de 64 bits y WebView2 (Windows 11 ya lo incluye; en Windows 10, el instalador lo descarga si falta).
 
-1. Consigue `CuleCards_<versión>_x64-setup.exe`. El `.exe` no se guarda entre los archivos del repositorio: hay que [generarlo](#generar-el-instalador).
+1. Descarga `CuleCards_<versión>_x64-setup.exe` de la [última versión publicada](https://github.com/reachJordi/culeCards/releases/latest). Mientras el repositorio sea privado, hay que iniciar sesión en GitHub con una cuenta que tenga acceso. También puedes [generarlo](#generar-el-instalador).
 2. Si ya usas Culé Cards, **ciérrala**.
 3. Abre el instalador y sigue los pasos. No necesita permisos de administrador.
 4. Como el instalador no está firmado, Windows puede mostrar «Windows protegió su PC». Si lo has generado tú o viene de alguien de confianza, pulsa **Más información → Ejecutar de todas formas**.
@@ -42,7 +42,7 @@ Los datos están en `%APPDATA%\CuleCards`, separados del programa. Si una versi�
 
 ### Versión portable
 
-Descomprime `CuleCards_<versión>_x64-portable.zip` donde quieras (por ejemplo, en un USB) y abre `CuleCards.exe`. Los datos se guardan en la carpeta `data`, junto al programa. No borres `portable.flag`: es lo que activa este modo.
+Descarga `CuleCards_<versión>_x64-portable.zip` de la misma página y descomprímelo donde quieras (por ejemplo, en un USB) y abre `CuleCards.exe`. Los datos se guardan en la carpeta `data`, junto al programa. No borres `portable.flag`: es lo que activa este modo.
 
 ## Primeros pasos
 

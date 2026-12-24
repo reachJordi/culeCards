@@ -14,6 +14,9 @@ $out = Join-Path $root "release"
 $nsis = Join-Path $root "src-tauri\target\release\bundle\nsis\CuleCards_${version}_x64-setup.exe"
 New-Item -ItemType Directory -Force $out | Out-Null
 
+# Que el ejecutable no incluya rutas de este equipo (llevan el nombre de usuario de Windows).
+$env:CARGO_ENCODED_RUSTFLAGS = @("--remap-path-prefix=$env:USERPROFILE=~", "-Clink-arg=/PDBALTPATH:%_PDB%") -join [char]0x1f
+
 function Build-Installer([string[]]$extra) {
   # Windows PowerShell elimina «--» al llamar a programas externos: se llama a la CLI de Tauri directamente.
   & npx tauri build @extra
