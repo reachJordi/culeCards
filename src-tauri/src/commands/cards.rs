@@ -138,7 +138,7 @@ pub struct CardPage {
 /// (expresión de orden, ascendente)
 fn sort_spec(sort: &str) -> (&'static str, bool) {
     match sort {
-        "numero" => ("COALESCE(c.number_sort, 1000000000)", true),
+        "numero" => ("natural_key(c.number)", true),
         "jugador" => ("lower(COALESCE(p.name, c.title, ''))", true),
         _ => ("c.created_at", false),
     }
@@ -278,7 +278,22 @@ fn facet_query(conn: &Connection, f: &CardFilters, dim: Dim, select: &str, extra
 
 #[tauri::command]
 pub async fn cards_facets(state: State<'_, AppState>, filters: CardFilters) -> R<Facets> {
-    let conn = state.conn()?;
+    facets(&*state.conn()?, filters)
+}
+
+/// Al abrir una colección sin elegir temporada, las colecciones que se ofrecen son las de su misma temporada.
+fn same_season(conn: &Connection, f: &CardFilters) -> R<CardFilters> {
+    let mut f = f.clone();
+    if f.seasons.is_empty() && !f.collection_ids.is_empty() {
+        f.seasons = conn
+            .prepare(&format!("SELECT DISTINCT COALESCE(season, '') FROM collections WHERE id IN ({})", placeholders(f.collection_ids.len())))?
+            .query_map(params_from_iter(f.collection_ids.iter()), |r| r.get(0))?
+            .collect::<Result<_, _>>()?;
+    }
+    Ok(f)
+}
+
+fn facets(conn: &Connection, filters: CardFilters) -> R<Facets> {
 
     let (w, p) = build_where(&filters, Some(Dim::Status));
     let sql = format!(
@@ -292,7 +307,7 @@ pub async fn cards_facets(state: State<'_, AppState>, filters: CardFilters) -> R
     })?;
 
     let mut seasons = facet_query(
-        &conn,
+        conn,
         &filters,
         Dim::Season,
         "COALESCE(co.season, ''), COALESCE(co.season, 'Sin temporada'), COUNT(*)",
@@ -301,17 +316,18 @@ pub async fn cards_facets(state: State<'_, AppState>, filters: CardFilters) -> R
     )?;
     seasons.sort_by(|a, b| b.key.cmp(&a.key));
     let collections = facet_query(
-        &conn,
-        &filters,
+        conn,
+        &same_season(conn, &filters)?,
         Dim::Collection,
-        "co.id, co.name || COALESCE(' ' || co.season, ''), COUNT(*)",
+        // La temporada solo se añade si no forma ya parte del nombre.
+        "co.id, co.name || CASE WHEN instr(co.name, co.season) = 0 THEN ' ' || co.season ELSE '' END, COUNT(*)",
         "",
         "co.id",
     )?;
-    let publishers = facet_query(&conn, &filters, Dim::Publisher, "pu.id, pu.name, COUNT(*)", "", "pu.id")?;
-    let types = facet_query(&conn, &filters, Dim::Type, "c.card_type, c.card_type, COUNT(*)", "", "c.card_type")?;
+    let publishers = facet_query(conn, &filters, Dim::Publisher, "pu.id, pu.name, COUNT(*)", "", "pu.id")?;
+    let types = facet_query(conn, &filters, Dim::Type, "c.card_type, c.card_type, COUNT(*)", "", "c.card_type")?;
     let conditions = facet_query(
-        &conn,
+        conn,
         &filters,
         Dim::Condition,
         "cx.condition, cx.condition, COUNT(DISTINCT c.id)",
@@ -504,7 +520,7 @@ pub(crate) fn resolve_player(conn: &Connection, name: Option<String>) -> R<Optio
 const CONDITIONS: [&str; 3] = ["Perfecta", "Buena", "Con defectos"];
 const DESTINATIONS: [&str; 4] = ["coleccion", "venta", "cambio", "reservada"];
 
-fn check_condition(c: &str) -> R<()> {
+pub(crate) fn check_condition(c: &str) -> R<()> {
     if CONDITIONS.contains(&c) {
         Ok(())
     } else {
@@ -512,7 +528,7 @@ fn check_condition(c: &str) -> R<()> {
     }
 }
 
-fn check_date(d: &Option<String>) -> R<()> {
+pub(crate) fn check_date(d: &Option<String>) -> R<()> {
     if let Some(d) = d {
         if chrono::NaiveDate::parse_from_str(d, "%Y-%m-%d").is_err() {
             return err(format!("Fecha no válida: {d} (formato AAAA-MM-DD)"));
@@ -766,5 +782,34 @@ mod tests {
         let n = |dim, group: &str| facet_query(&conn, &f, dim, "co.id, co.name, COUNT(*)", "", group).unwrap().len();
         assert_eq!(n(Dim::Collection, "co.id"), 1);
         assert_eq!(n(Dim::Season, "COALESCE(co.season, '')"), 3);
+    }
+
+    #[test]
+    fn colecciones_de_la_misma_temporada() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        db::migrate(&mut conn).unwrap();
+        conn.execute_batch(
+            "INSERT INTO publishers (id, name) VALUES (1, 'Panini');
+             INSERT INTO collections (id, publisher_id, name, season, created_at) VALUES
+               (1, 1, 'Liga 2024-2025', '2024-2025', ''), (2, 1, 'Copa', '2024-2025', ''), (3, 1, 'Liga', '2025-2026', ''), (4, 1, 'Suelta', NULL, '');
+             INSERT INTO cards (collection_id, number, created_at, updated_at) VALUES (1, '1', '', ''), (2, '1', '', ''), (3, '1', '', ''), (4, '1', '', '');",
+        )
+        .unwrap();
+        let labels = |ids: &[i64]| {
+            let f = CardFilters { collection_ids: ids.to_vec(), ..Default::default() };
+            let mut l: Vec<_> = facets(&conn, f).unwrap().collections.into_iter().map(|c| c.label).collect();
+            l.sort();
+            l
+        };
+        assert_eq!(labels(&[1]), ["Copa 2024-2025", "Liga 2024-2025"]);
+        assert_eq!(labels(&[4]), ["Suelta"]);
+        assert_eq!(labels(&[]).len(), 4);
+    }
+
+    #[test]
+    fn orden_natural_por_numero() {
+        let mut xs = ["LE10", "10", "45-A", "LE2", "2", "45", "LE-AG", "71bis", "le5"];
+        xs.sort_by_key(|n| db::natural_key(n));
+        assert_eq!(xs, ["2", "10", "45", "45-A", "71bis", "LE-AG", "LE2", "le5", "LE10"]);
     }
 }

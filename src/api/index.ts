@@ -53,6 +53,14 @@ export const api = {
   cardsFacets: (filters: T.CardFilters) => call<T.Facets>("cards_facets", { filters }),
   cardGet: (id: number) => call<T.CardDetail>("card_get", { id }),
   cardSave: (input: T.CardInput) => call<number>("card_save", { input }),
+  quickAddPreview: (collectionId: number, text: string, cardType: string) =>
+    call<T.QuickRow[]>("quick_add_preview", { collectionId, text, cardType }),
+  quickAddCommit: (input: { collectionId: number; text: string; cardType: string; owned: boolean; acquiredAt: string | null }) =>
+    call<number>("quick_add_commit", { input }),
+  /** Añade un ejemplar a las cartas que no tienes; lo devuelto sirve para deshacerlo. */
+  cardsObtain: (input: { cardIds: number[]; condition: T.Condition; location: string | null; acquiredAt: string | null }) =>
+    call<T.Obtained>("cards_obtain", { input }),
+  cardsObtainUndo: (done: T.Obtained) => call<void>("cards_obtain_undo", { done }),
   cardDelete: (id: number) => call<void>("card_delete", { id }),
   copySave: (input: T.CopyInput) => call<number>("copy_save", { input }),
   copyDispose: (id: number, reason?: string | null) => call<void>("copy_dispose", { id, reason: reason ?? null }),

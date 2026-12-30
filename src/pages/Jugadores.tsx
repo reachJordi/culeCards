@@ -1,3 +1,4 @@
+import { collectionName } from "../lib/report";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, errorText } from "../api";
@@ -159,7 +160,7 @@ export default function Jugadores() {
                       size="sm"
                     />
                     <span className="text-xs leading-tight">
-                      {c.collection} {c.season ?? ""}
+                      {collectionName({ name: c.collection, season: c.season })}
                     </span>
                   </Link>
                 ))}

@@ -1,3 +1,4 @@
+import { collectionName } from "../lib/report";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { save } from "@tauri-apps/plugin-dialog";
@@ -157,7 +158,7 @@ export default function Repetidas() {
                 <option value="">Todas</option>
                 {(cols.data ?? []).map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name} {c.season ?? ""}
+                    {collectionName(c)}
                   </option>
                 ))}
               </Select>
@@ -256,7 +257,7 @@ export default function Repetidas() {
                         </Link>
                       </td>
                       <td className="px-3 py-2.5 text-sub">
-                        {r.collection} {r.season ?? ""}
+                        {collectionName({ name: r.collection, season: r.season })}
                       </td>
                       <td className="px-3 py-2.5">{r.conditions.join(", ")}</td>
                       <td className="px-3 py-2.5 text-right font-display font-bold text-gold">×{r.qty}</td>

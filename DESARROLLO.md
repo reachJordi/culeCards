@@ -101,6 +101,14 @@ Evolutivo · informes (0.2.0):
 - «Imprimir o guardar PDF…»: resumen, temporadas y cartas que faltan por colección, con el diálogo de impresión del sistema (`window.print` y reglas `@media print` en `index.css`). Comando `report_missing_cards`.
 - Dashboard: «te faltan» cuenta también las cartas sin dar de alta. Sin compras, ventas ni valoraciones, el progreso por temporada sustituye a los importes y al gráfico de valor.
 
+Evolutivo · colecciones (0.3.0):
+
+- Alta rápida (`commands/quick.rs`, `components/QuickAdd.tsx`): crea muchas cartas de una colección a partir de un texto pegado (una por línea, separadas por comas o columnas de Excel), con vista previa. Las que ya existen no se tocan y, si alguna línea no se entiende, no se crea ninguna.
+- «La tengo» desde la Biblioteca, carta a carta o seleccionando varias (`cards_obtain`), con «Deshacer» (`cards_obtain_undo`), que también devuelve las cartas a la wantlist con sus datos.
+- Al abrir una colección: nombre y progreso en la cabecera, orden por número y aviso de las cartas sin dar de alta. El orden por número es natural (2, 10, 45-A, LE2, LE10): función SQL `natural_key`, registrada en `db::open_raw`.
+- Filtro de colecciones: con una colección abierta y sin temporada elegida, solo las de su temporada. La temporada ya no se repite si forma parte del nombre.
+- Pruebas de copias, restauración, importación y altas en lote, con carpetas temporales (`testutil.rs`): `cargo test --lib` en `src-tauri`.
+
 ## Requisitos
 
 Node 20+, Rust estable (1.77 es demasiado antiguo: `rustup update`), Visual Studio 2022 Build Tools con «Desarrollo para el escritorio con C++» y el SDK de Windows, y WebView2.

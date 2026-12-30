@@ -1,5 +1,6 @@
 //! Conexión SQLite, migraciones y utilidades compartidas.
 
+use rusqlite::functions::FunctionFlags;
 use rusqlite::{params, Connection, OptionalExtension};
 use rusqlite_migration::{Migrations, M};
 use serde::Serialize;
@@ -33,6 +34,10 @@ pub fn open_raw(path: &Path) -> Result<Connection, String> {
          PRAGMA busy_timeout = 5000;",
     )
     .map_err(|e| format!("No se pudo configurar SQLite: {e}"))?;
+    conn.create_scalar_function("natural_key", 1, FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC, |ctx| {
+        Ok(natural_key(ctx.get_raw(0).as_str().unwrap_or_default()))
+    })
+    .map_err(|e| format!("No se pudo configurar SQLite: {e}"))?;
     Ok(conn)
 }
 
@@ -41,6 +46,12 @@ pub fn migrate(conn: &mut Connection) -> Result<(), String> {
     migrations()
         .to_latest(conn)
         .map_err(|e| format!("Error al migrar la base de datos: {e}"))
+}
+
+/// Base con un esquema antiguo, para probar la actualización.
+#[cfg(test)]
+pub fn create_at_version(path: &Path, version: usize) {
+    migrations().to_version(&mut open_raw(path).unwrap(), version).unwrap();
 }
 
 pub fn open(data_dir: &Path) -> Result<Connection, String> {
@@ -108,6 +119,26 @@ pub fn required(s: &str, field: &str) -> R<String> {
 pub fn number_sort(number: &str) -> Option<i64> {
     let digits: String = number.trim().chars().take_while(|c| c.is_ascii_digit()).collect();
     digits.parse().ok()
+}
+
+/// Clave para ordenar números de carta como se leen: 2 < 10 < 45 < 45-A < LE2 < LE10.
+pub fn natural_key(number: &str) -> String {
+    let mut out = String::new();
+    let mut digits = String::new();
+    for c in number.trim().chars().chain(std::iter::once('\0')) {
+        if c.is_ascii_digit() {
+            digits.push(c);
+            continue;
+        }
+        if !digits.is_empty() {
+            out.push_str(&format!("{:0>12}", digits.trim_start_matches('0')));
+            digits.clear();
+        }
+        if c != '\0' {
+            out.extend(c.to_uppercase());
+        }
+    }
+    out
 }
 
 // ---------- Historial ----------

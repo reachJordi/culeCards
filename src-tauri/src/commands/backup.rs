@@ -82,9 +82,9 @@ impl<'a> Reporter<'a> {
     fn silent() -> Self {
         Reporter { app: None, state: None, base: Progress::default() }
     }
-    fn new(app: &'a AppHandle, state: &'a BackupState, op: &str, kind: Option<&str>) -> Self {
+    fn new(app: Option<&'a AppHandle>, state: &'a BackupState, op: &str, kind: Option<&str>) -> Self {
         Reporter {
-            app: Some(app),
+            app,
             state: Some(state),
             base: Progress { op: op.into(), kind: kind.map(str::to_string), ..Default::default() },
         }
@@ -392,12 +392,10 @@ fn integrity_ok(p: &Path) -> R<bool> {
 }
 
 /// Crea una copia sujetando la base solo durante la instantánea.
-fn run_create(app: &AppHandle, kind: &str, out: Option<PathBuf>) -> R<BackupItem> {
-    let state = app.state::<AppState>();
+fn run_create(state: &AppState, app: Option<&AppHandle>, version: &str, kind: &str, out: Option<PathBuf>) -> R<BackupItem> {
     let _busy = state.backup.begin()?;
     let rep = Reporter::new(app, &state.backup, "create", Some(kind));
     let data_dir = state.paths.data_dir.clone();
-    let version = app.package_info().version.to_string();
     let snap = data_dir.join("tmp").join(format!("snap-{}.db", std::process::id()));
     let (out, keep) = {
         let conn = state.conn()?;
@@ -407,7 +405,7 @@ fn run_create(app: &AppHandle, kind: &str, out: Option<PathBuf>) -> R<BackupItem
         snapshot(&conn, &snap)?;
         (out.unwrap_or_else(|| unique_name(&dir)), keep)
     };
-    let res = finish_create(&snap, &data_dir, &out, kind, &version, &rep);
+    let res = finish_create(&snap, &data_dir, &out, kind, version, &rep);
     remove_db_files(&snap);
     let item = res?;
     if kind == "automatica" {
@@ -426,6 +424,10 @@ fn run_create(app: &AppHandle, kind: &str, out: Option<PathBuf>) -> R<BackupItem
     Ok(item)
 }
 
+fn app_version(app: &AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
 /// Conserva solo las `keep` copias automáticas más recientes.
 fn prune(dir: &Path, keep: usize) {
     let mut autos: Vec<BackupItem> = list_dir(dir).into_iter().filter(|b| b.kind == "automatica").collect();
@@ -437,7 +439,7 @@ fn prune(dir: &Path, keep: usize) {
 
 #[tauri::command]
 pub async fn backup_create(app: AppHandle) -> R<BackupItem> {
-    tauri::async_runtime::spawn_blocking(move || run_create(&app, "manual", None))
+    tauri::async_runtime::spawn_blocking(move || run_create(&app.state::<AppState>(), Some(&app), &app_version(&app), "manual", None))
         .await
         .map_err(|e| AppError::Msg(e.to_string()))?
 }
@@ -452,7 +454,7 @@ pub async fn export_full(app: AppHandle, path: String) -> R<BackupItem> {
     if p.extension().map(|e| e != EXT).unwrap_or(true) {
         p.set_extension(EXT);
     }
-    tauri::async_runtime::spawn_blocking(move || run_create(&app, "exportacion", Some(p)))
+    tauri::async_runtime::spawn_blocking(move || run_create(&app.state::<AppState>(), Some(&app), &app_version(&app), "exportacion", Some(p)))
         .await
         .map_err(|e| AppError::Msg(e.to_string()))?
 }
@@ -799,8 +801,13 @@ fn fmt_bytes(b: u64) -> String {
     }
 }
 
-fn run_verify(app: &AppHandle, path: &Path, extract_to: Option<&Path>, keep_current: bool) -> R<(VerifyReport, Option<Manifest>)> {
-    let state = app.state::<AppState>();
+fn run_verify(
+    state: &AppState,
+    app: Option<&AppHandle>,
+    path: &Path,
+    extract_to: Option<&Path>,
+    keep_current: bool,
+) -> R<(VerifyReport, Option<Manifest>)> {
     let rep = Reporter::new(app, &state.backup, if extract_to.is_some() { "restore" } else { "verify" }, None);
     let data_dir = state.paths.data_dir.clone();
     let mut checks = vec![];
@@ -866,7 +873,7 @@ pub async fn backup_verify(app: AppHandle, path: String) -> R<VerifyReport> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let _busy = state.backup.begin()?;
-        run_verify(&app, Path::new(&path), None, false).map(|r| r.0)
+        run_verify(&state, Some(&app), Path::new(&path), None, false).map(|r| r.0)
     })
     .await
     .map_err(|e| AppError::Msg(e.to_string()))?
@@ -888,11 +895,9 @@ fn rename_retry(from: &Path, to: &Path) -> std::io::Result<()> {
     Err(last.unwrap())
 }
 
-fn run_restore(app: &AppHandle, path: &Path, keep_current: bool) -> R<VerifyReport> {
-    let state = app.state::<AppState>();
+fn run_restore(state: &AppState, app: Option<&AppHandle>, version: &str, path: &Path, keep_current: bool) -> R<VerifyReport> {
     let _busy = state.backup.begin()?;
     let data_dir = state.paths.data_dir.clone();
-    let version = app.package_info().version.to_string();
     let work = data_dir.join("tmp").join(format!("restore-{}", chrono::Local::now().format("%Y%m%d%H%M%S")));
     let _ = fs::remove_dir_all(&work);
     fs::create_dir_all(&work).map_err(io_err("No se pudo preparar la restauración"))?;
@@ -901,7 +906,7 @@ fn run_restore(app: &AppHandle, path: &Path, keep_current: bool) -> R<VerifyRepo
     };
 
     // 1-5 · Extraer y comprobar sin tocar los datos actuales.
-    let (report, manifest) = match run_verify(app, path, Some(&work), keep_current) {
+    let (report, manifest) = match run_verify(state, app, path, Some(&work), keep_current) {
         Ok(r) => r,
         Err(e) => {
             cleanup(&work);
@@ -930,7 +935,7 @@ fn run_restore(app: &AppHandle, path: &Path, keep_current: bool) -> R<VerifyRepo
         if keep_current {
             rep.report("Copia de los datos actuales", 0, 1);
             let silent = Reporter::silent();
-            if let Err(e) = create_with_conn(&guard, &data_dir, None, "antes_restaurar", &version, &silent) {
+            if let Err(e) = create_with_conn(&guard, &data_dir, None, "antes_restaurar", version, &silent) {
                 cleanup(&work);
                 return err(format!("No se pudo copiar los datos actuales; no se ha restaurado nada: {e}"));
             }
@@ -1030,7 +1035,7 @@ fn run_restore(app: &AppHandle, path: &Path, keep_current: bool) -> R<VerifyRepo
 
 #[tauri::command]
 pub async fn backup_restore(app: AppHandle, path: String, keep_current: bool) -> R<VerifyReport> {
-    tauri::async_runtime::spawn_blocking(move || run_restore(&app, Path::new(&path), keep_current))
+    tauri::async_runtime::spawn_blocking(move || run_restore(&app.state::<AppState>(), Some(&app), &app_version(&app), Path::new(&path), keep_current))
         .await
         .map_err(|e| AppError::Msg(e.to_string()))?
 }
@@ -1065,7 +1070,7 @@ pub fn auto_on_start(app: AppHandle) {
         })();
         match due {
             Ok(true) => {
-                let res = run_create(&app, "automatica", None);
+                let res = run_create(&state, Some(&app), &app_version(&app), "automatica", None);
                 let _ = app.emit("backup-auto", serde_json::json!({ "ok": res.is_ok(), "error": res.as_ref().err().map(|e| e.to_string()) }));
                 if let Err(e) = res {
                     if let Ok(conn) = state.conn() {
@@ -1081,4 +1086,131 @@ pub fn auto_on_start(app: AppHandle) {
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testutil::{count, TestApp};
+
+    /// Dos cartas con ejemplar y una foto original en disco.
+    fn app_with_data() -> (TestApp, String) {
+        let app = TestApp::new();
+        let bytes = b"foto original";
+        let sha = hex(&Sha256::digest(bytes));
+        let photo = app.dir.join(rel_photo(&sha, "jpg"));
+        fs::create_dir_all(photo.parent().unwrap()).unwrap();
+        fs::write(&photo, bytes).unwrap();
+        app.sql(&format!(
+            "INSERT INTO publishers (id, name) VALUES (1, 'Panini');
+             INSERT INTO collections (id, publisher_id, name, season, created_at) VALUES (1, 1, 'Liga', '2025-2026', '');
+             INSERT INTO photos (id, sha256, ext, width, height, bytes, created_at) VALUES (1, '{sha}', 'jpg', 1, 1, {}, '');
+             INSERT INTO cards (id, collection_id, number, cover_photo_id, created_at, updated_at) VALUES (1, 1, '1', 1, '', ''), (2, 1, '2', NULL, '', '');
+             INSERT INTO copies (card_id, created_at) VALUES (1, ''), (2, '');",
+            bytes.len()
+        ));
+        (app, rel_photo(&sha, "jpg").to_string_lossy().into_owned())
+    }
+
+    fn backup(app: &TestApp, kind: &str) -> PathBuf {
+        PathBuf::from(run_create(&app.state, None, "test", kind, None).unwrap().path)
+    }
+
+    #[test]
+    fn copiar_y_restaurar_devuelve_cartas_y_fotos() {
+        let (app, photo) = app_with_data();
+        let file = backup(&app, "manual");
+
+        // Se pierde todo después de la copia.
+        app.sql("DELETE FROM cards; DELETE FROM photos;");
+        fs::remove_file(app.dir.join(&photo)).unwrap();
+
+        let r = run_restore(&app.state, None, "test", &file, false).unwrap();
+        assert!(r.ok);
+        assert_eq!(count(&app, "cards"), 2);
+        assert_eq!(count(&app, "copies"), 2);
+        assert_eq!(fs::read(app.dir.join(&photo)).unwrap(), b"foto original");
+        // No quedan restos de los datos anteriores ni de la extracción.
+        assert!(!app.dir.join(format!("{DB_FILE}.old")).exists());
+        assert!(!app.dir.join("photos.old").exists());
+    }
+
+    #[test]
+    fn restaurar_guarda_antes_los_datos_actuales() {
+        let (app, _) = app_with_data();
+        let file = backup(&app, "manual");
+        app.sql("INSERT INTO cards (collection_id, number, created_at, updated_at) VALUES (1, '3', '', '')");
+
+        assert!(run_restore(&app.state, None, "test", &file, true).unwrap().ok);
+        assert_eq!(count(&app, "cards"), 2);
+
+        let previous = list_dir(&app.dir.join("backups")).into_iter().find(|b| b.kind == "antes_restaurar").expect("copia previa");
+        assert!(run_restore(&app.state, None, "test", Path::new(&previous.path), false).unwrap().ok);
+        assert_eq!(count(&app, "cards"), 3);
+    }
+
+    #[test]
+    fn una_copia_danada_no_toca_los_datos() {
+        let (app, photo) = app_with_data();
+        let file = backup(&app, "manual");
+        let good = fs::read(&file).unwrap();
+        app.sql("INSERT INTO cards (collection_id, number, created_at, updated_at) VALUES (1, '3', '', '')");
+
+        let mut flipped = good.clone();
+        let mid = good.len() / 2;
+        flipped[mid] ^= 0xff;
+        let cases = [flipped, good[..mid].to_vec(), b"no es un zip".to_vec()];
+        for bytes in cases {
+            fs::write(&file, bytes).unwrap();
+            let r = run_restore(&app.state, None, "test", &file, false);
+            assert!(!matches!(r, Ok(VerifyReport { ok: true, .. })));
+            assert_eq!(count(&app, "cards"), 3);
+            assert!(app.dir.join(&photo).is_file());
+        }
+    }
+
+    #[test]
+    fn una_copia_de_una_version_mas_nueva_se_rechaza() {
+        let (app, _) = app_with_data();
+        app.sql("PRAGMA user_version = 99");
+        let file = backup(&app, "manual");
+        app.sql(&format!("PRAGMA user_version = {}; DELETE FROM cards WHERE id = 2;", db::expected_schema_version()));
+
+        assert!(!run_restore(&app.state, None, "test", &file, false).unwrap().ok);
+        assert_eq!(count(&app, "cards"), 1);
+    }
+
+    #[test]
+    fn una_copia_antigua_se_actualiza_al_restaurar() {
+        let (old, _) = app_with_data();
+        // Esquema 4: el anterior a las series (0005).
+        let v4 = old.dir.join("v4.db");
+        db::create_at_version(&v4, 4);
+        *old.state.conn().unwrap() = Connection::open(&v4).unwrap();
+        old.sql(
+            "INSERT INTO publishers (id, name) VALUES (1, 'Panini');
+             INSERT INTO collections (id, publisher_id, name, created_at) VALUES (1, 1, 'Antigua', '');
+             INSERT INTO cards (collection_id, number, created_at, updated_at) VALUES (1, '7', '', '');",
+        );
+        let file = backup(&old, "manual");
+
+        let (app, _) = app_with_data();
+        assert!(run_restore(&app.state, None, "test", &file, false).unwrap().ok);
+        assert_eq!(db::schema_version(&app.state.conn().unwrap()), db::expected_schema_version());
+        assert_eq!(count(&app, "cards"), 1);
+        assert_eq!(count(&app, "series"), 0);
+    }
+
+    #[test]
+    fn la_limpieza_solo_borra_copias_automaticas() {
+        let (app, _) = app_with_data();
+        app.sql("INSERT INTO settings (key, value) VALUES ('backup.keep', '1')");
+        backup(&app, "manual");
+        backup(&app, "automatica");
+        backup(&app, "automatica");
+
+        let kinds: Vec<String> = list_dir(&app.dir.join("backups")).into_iter().map(|b| b.kind).collect();
+        assert_eq!(kinds.iter().filter(|k| *k == "manual").count(), 1);
+        assert_eq!(kinds.iter().filter(|k| *k == "automatica").count(), 1);
+    }
 }

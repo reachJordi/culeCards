@@ -60,6 +60,8 @@ Descarga `CuleCards_<versión>_x64-portable.zip` de la misma página y descompr�
 - **Jugadores y editoriales:** catálogo con las cartas asociadas.
 - **Repetidas:** separa los sobrantes y permite asignarles destino y precio en lote.
 - **Wantlist:** cartas buscadas, con prioridad y precio máximo.
+- **Alta rápida:** pega una lista de números y nombres, o las columnas de Excel, y crea todas las cartas de una colección de una vez, con vista previa.
+- **Marcar «La tengo»:** desde la Biblioteca, carta a carta o seleccionando varias, con opción de deshacer.
 - **Informes:** progreso por temporada, colecciones a las que menos les falta e informe para imprimir o guardar en PDF con las cartas pendientes.
 - **Economía:** compras, ventas y cambios, gráficos por periodo y cartas de mayor valor.
 - **Características personalizadas:** campos propios para cartas y ejemplares.

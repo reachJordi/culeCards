@@ -2,6 +2,8 @@ mod commands;
 mod db;
 mod paths;
 mod photos;
+#[cfg(test)]
+mod testutil;
 
 use std::sync::{Mutex, MutexGuard};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
@@ -148,6 +150,10 @@ pub fn run() {
             commands::custom::custom_field_delete,
             commands::custom::custom_fields_reorder,
             commands::custom::custom_values_set,
+            commands::quick::quick_add_preview,
+            commands::quick::quick_add_commit,
+            commands::quick::cards_obtain,
+            commands::quick::cards_obtain_undo,
             commands::io::export_tabular,
             commands::io::import_preview,
             commands::io::import_validate,

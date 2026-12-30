@@ -588,12 +588,16 @@ pub async fn import_commit(
     mapping: HashMap<String, usize>,
     options: ImportOptions,
 ) -> R<ImportResult> {
+    run_import(&state, path, sheet, mapping, options)
+}
+
+fn run_import(state: &AppState, path: String, sheet: Option<String>, mapping: HashMap<String, usize>, options: ImportOptions) -> R<ImportResult> {
     let update = match options.on_duplicate.as_str() {
         "skip" => false,
         "update" => true,
         _ => return err("Opción de duplicados no válida"),
     };
-    let (table, fields) = load(&state, &path, sheet)?;
+    let (table, fields) = load(state, &path, sheet)?;
     let file = Path::new(&path).file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
     let mut conn = state.conn()?;
     let p = plan(&conn, table, &mapping, &fields)?;
@@ -1016,4 +1020,77 @@ pub async fn export_tabular(state: State<'_, AppState>, path: String) -> R<Expor
     .await
     .map_err(|e| AppError::Msg(e.to_string()))??;
     Ok(ExportResult { files, cards: counts.0, copies: counts.1, transactions: counts.2, wantlist: counts.3 })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testutil::{count, TestApp};
+
+    fn import(app: &TestApp, file: &Path, on_duplicate: &str) -> R<ImportResult> {
+        let table = read_table(file, None)?;
+        let mapping = suggest(&table.headers, &[]);
+        run_import(&app.state, file.to_string_lossy().into_owned(), None, mapping, ImportOptions { on_duplicate: on_duplicate.into() })
+    }
+
+    fn csv(app: &TestApp, text: &str) -> PathBuf {
+        let f = app.dir.join("cartas.csv");
+        std::fs::write(&f, text).unwrap();
+        f
+    }
+
+    const CSV: &str = "Colección;Temporada;Número;Jugador;Ejemplares\nLiga;2025-2026;1;Pedri;1\nLiga;2025-2026;2;Gavi;0\n;;3;Sin colección;1\n";
+
+    #[test]
+    fn importar_crea_lo_nuevo_y_no_duplica() {
+        let app = TestApp::new();
+        let f = csv(&app, CSV);
+        let r = import(&app, &f, "skip").unwrap();
+        assert_eq!((r.created, r.copies, r.errors), (2, 1, 1));
+
+        let r = import(&app, &f, "skip").unwrap();
+        assert_eq!((r.created, r.skipped), (0, 2));
+        // Al actualizar tampoco se suman ejemplares que ya están.
+        let r = import(&app, &f, "update").unwrap();
+        assert_eq!((r.updated, r.copies), (2, 0));
+        assert_eq!((count(&app, "cards"), count(&app, "copies"), count(&app, "collections")), (2, 1, 1));
+    }
+
+    #[test]
+    fn actualizar_no_borra_datos_con_celdas_vacias() {
+        let app = TestApp::new();
+        import(&app, &csv(&app, CSV), "skip").unwrap();
+        app.sql("UPDATE cards SET notes = 'firmada' WHERE number = '1'");
+        import(&app, &csv(&app, "Colección;Temporada;Número;Jugador;Notas\nLiga;2025-2026;1;;\n"), "update").unwrap();
+        let (player, notes): (String, String) = app
+            .state
+            .conn()
+            .unwrap()
+            .query_row("SELECT p.name, c.notes FROM cards c JOIN players p ON p.id = c.player_id WHERE c.number = '1'", [], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap();
+        assert_eq!((player.as_str(), notes.as_str()), ("Pedri", "firmada"));
+        assert_eq!(count(&app, "copies"), 1);
+    }
+
+    #[test]
+    fn si_la_importacion_falla_no_queda_nada_a_medias() {
+        let app = TestApp::new();
+        app.sql("CREATE TEMP TRIGGER falla BEFORE INSERT ON cards WHEN NEW.number = '2' BEGIN SELECT RAISE(ABORT, 'fallo'); END");
+        assert!(import(&app, &csv(&app, CSV), "skip").is_err());
+        assert_eq!((count(&app, "cards"), count(&app, "copies"), count(&app, "collections"), count(&app, "players")), (0, 0, 0, 0));
+    }
+
+    #[test]
+    fn lo_exportado_se_importa_igual() {
+        let app = TestApp::new();
+        import(&app, &csv(&app, CSV), "skip").unwrap();
+        let xlsx = app.dir.join("todo.xlsx");
+        write_xlsx(&xlsx, &build_sheets(&app.state.conn().unwrap()).unwrap()).unwrap();
+
+        let r = import(&app, &xlsx, "skip").unwrap();
+        assert_eq!((r.created, r.skipped, r.errors), (0, 2, 0));
+        let other = TestApp::new();
+        let r = import(&other, &xlsx, "skip").unwrap();
+        assert_eq!((r.created, r.copies, r.errors), (2, 1, 0));
+    }
 }

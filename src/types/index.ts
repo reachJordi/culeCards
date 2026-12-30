@@ -125,6 +125,23 @@ export interface PlayerDetail {
 export type Status = "todas" | "tengo" | "rep" | "falta";
 export type SortKey = "recientes" | "numero" | "jugador";
 
+export type QuickStatus = "nueva" | "existente" | "repetida" | "error";
+export interface QuickRow {
+  status: QuickStatus;
+  text: string;
+  number: string;
+  name: string;
+  cardType: string;
+  newPlayer: boolean;
+  message: string | null;
+}
+
+/** Resultado de marcar cartas como conseguidas. */
+export interface Obtained {
+  copyIds: number[];
+  wants: unknown[];
+}
+
 export interface CardFilters {
   status?: Status;
   query?: string;

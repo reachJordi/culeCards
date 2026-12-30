@@ -1,3 +1,4 @@
+import { collectionName } from "../lib/report";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { api, errorText } from "../api";
@@ -65,7 +66,7 @@ function CardPicker({
               <span className="w-14 font-display font-semibold text-sub">Nº {c.number}</span>
               <span className="flex-1 font-semibold">{c.name}</span>
               <span className="text-sm text-sub">
-                {c.cardType} · {c.collection} {c.season ?? ""}
+                {c.cardType} · {collectionName({ name: c.collection, season: c.season })}
                 {status === "tengo" ? ` · ${c.copies} en tu poder` : ""}
               </span>
             </button>

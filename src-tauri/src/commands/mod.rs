@@ -6,4 +6,5 @@ pub mod custom;
 pub mod io;
 pub mod market;
 pub mod photos;
+pub mod quick;
 pub mod system;

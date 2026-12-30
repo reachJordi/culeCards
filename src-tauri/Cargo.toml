@@ -1,6 +1,6 @@
 [package]
 name = "cule-cards"
-version = "0.2.0"
+version = "0.3.0"
 description = "CULÉ CARDS · colección privada de cartas"
 edition = "2021"
 
@@ -16,7 +16,7 @@ tauri = { version = "2", features = ["protocol-asset"] }
 tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rusqlite = { version = "0.41", features = ["bundled"] }
+rusqlite = { version = "0.41", features = ["bundled", "functions"] }
 rusqlite_migration = "2.7"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 thiserror = "2"

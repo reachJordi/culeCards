@@ -1,3 +1,4 @@
+import { collectionName } from "../lib/report";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { save } from "@tauri-apps/plugin-dialog";
@@ -52,7 +53,7 @@ function AddWantModal({ onPick, onClose }: { onPick: (id: number, name: string) 
             <span className="w-14 font-display font-semibold text-sub">Nº {c.number}</span>
             <span className="flex-1 font-semibold">{c.name}</span>
             <span className="text-sm text-sub">
-              {c.cardType} · {c.collection} {c.season ?? ""}
+              {c.cardType} · {collectionName({ name: c.collection, season: c.season })}
             </span>
           </button>
         ))}
@@ -88,7 +89,7 @@ function WantCard({ w, onGot, onEdit }: { w: WantItem; onGot: () => void; onEdit
           <div className="flex min-w-0 flex-col gap-0.5">
             <h2 className="m-0 font-display text-base font-bold">{w.name}</h2>
             <span className="text-[13px] text-sub">
-              Nº {w.number} · {w.cardType} · {w.collection} {w.season ?? ""}
+              Nº {w.number} · {w.cardType} · {collectionName({ name: w.collection, season: w.season })}
             </span>
           </div>
           <span className="flex-none rounded-md bg-chip px-[9px] py-[3px] text-[11px] font-semibold" style={{ color: PRIO_COLOR[w.priority] }}>

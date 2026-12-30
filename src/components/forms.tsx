@@ -1,3 +1,4 @@
+import { collectionName } from "../lib/report";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -172,8 +173,7 @@ export function CardFormModal({
             <Select value={collectionId} onChange={(e) => setCollectionId(e.target.value)} required>
               {(collections ?? []).map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
-                  {c.season ? ` ${c.season}` : ""} · {c.publisher}
+                  {collectionName(c)} · {c.publisher}
                 </option>
               ))}
             </Select>

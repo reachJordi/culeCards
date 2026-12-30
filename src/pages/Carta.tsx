@@ -1,3 +1,4 @@
+import { collectionName } from "../lib/report";
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api, errorText } from "../api";
@@ -167,7 +168,7 @@ export default function Carta() {
         </Link>
         <span aria-hidden>/</span>
         <Link to={`/biblioteca?coleccion=${card.collectionId}`} className="link font-medium">
-          {card.collection} {card.season ?? ""}
+          {collectionName({ name: card.collection, season: card.season })}
         </Link>
         <span aria-hidden>/</span>
         <span>Nº {card.number}</span>
@@ -205,7 +206,7 @@ export default function Carta() {
               </div>
               <h1 className="m-0 font-display text-[32px] leading-tight font-extrabold">{name}</h1>
               <span className="text-sub">
-                {card.collection} {card.season ?? ""} · {card.publisher} · Nº {card.number}
+                {collectionName({ name: card.collection, season: card.season })} · {card.publisher} · Nº {card.number}
               </span>
             </div>
             <div className="flex flex-wrap gap-2">

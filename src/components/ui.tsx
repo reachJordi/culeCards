@@ -354,15 +354,16 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
 
 // ---------- Avisos ----------
 
-const ToastCtx = createContext<(msg: string, kind?: "ok" | "error") => void>(() => {});
+type ToastAction = { label: string; run: () => void };
+const ToastCtx = createContext<(msg: string, kind?: "ok" | "error", action?: ToastAction) => void>(() => {});
 export const useToast = () => useContext(ToastCtx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<{ id: number; msg: string; kind: "ok" | "error" }[]>([]);
-  const push = useCallback((msg: string, kind: "ok" | "error" = "ok") => {
+  const [items, setItems] = useState<{ id: number; msg: string; kind: "ok" | "error"; action?: ToastAction }[]>([]);
+  const push = useCallback((msg: string, kind: "ok" | "error" = "ok", action?: ToastAction) => {
     const id = Date.now() + Math.random();
-    setItems((xs) => [...xs, { id, msg, kind }]);
-    setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), kind === "error" ? 6000 : 3000);
+    setItems((xs) => [...xs, { id, msg, kind, action }]);
+    setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), action ? 10000 : kind === "error" ? 6000 : 3000);
   }, []);
   return (
     <ToastCtx.Provider value={push}>
@@ -371,9 +372,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((t) => (
           <div
             key={t.id}
-            className={`rounded-[10px] border px-4 py-3 shadow-xl ${t.kind === "error" ? "border-[#5a2a3a] bg-[#2a1520] text-neg" : "border-line2 bg-chip text-ink"}`}
+            className={`flex items-center gap-4 rounded-[10px] border px-4 py-3 shadow-xl ${t.action ? "pointer-events-auto" : ""} ${t.kind === "error" ? "border-[#5a2a3a] bg-[#2a1520] text-neg" : "border-line2 bg-chip text-ink"}`}
           >
             {t.msg}
+            {t.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  setItems((xs) => xs.filter((x) => x.id !== t.id));
+                  t.action!.run();
+                }}
+                className="min-h-8 cursor-pointer border-0 bg-transparent p-0 font-semibold text-gold"
+              >
+                {t.action.label}
+              </button>
+            )}
           </div>
         ))}
       </div>
