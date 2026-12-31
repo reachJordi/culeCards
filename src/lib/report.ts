@@ -76,13 +76,11 @@ export function buildReport(collections: Collection[]) {
 
 export const seasonLabel = (s: string) => s || "Sin temporada";
 
-/** Dónde ver lo que falta de una temporada: sus cartas sin conseguir o, si no hay ninguna creada, sus colecciones. */
-export function seasonLink(s: SeasonProgress): string {
-  const q = encodeURIComponent(s.season);
-  if (s.missingInCatalog > 0) return `/biblioteca?estado=falta&temporada=${q}`;
-  if (s.catalog > 0 || !s.season) return `/biblioteca?temporada=${q}`;
-  return `/colecciones?temporada=${q}`;
-}
+/** Valor del filtro de Colecciones para las que no tienen temporada. */
+export const NO_SEASON = "sin";
+
+/** Las colecciones de una temporada, cada una con su progreso (también las que aún no tienen cartas creadas). */
+export const seasonLink = (s: SeasonProgress) => `/colecciones?temporada=${encodeURIComponent(s.season || NO_SEASON)}`;
 
 export const collectionLink = (c: CollectionProgress) =>
   `/biblioteca?${c.missingInCatalog > 0 ? "estado=falta&" : ""}coleccion=${c.id}`;

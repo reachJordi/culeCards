@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api, errorText } from "../api";
 import { useAsync, useDataVersion } from "../lib/hooks";
 import { fold, num, pct } from "../lib/format";
-import { collectionTarget } from "../lib/report";
+import { buildReport, collectionTarget, NO_SEASON } from "../lib/report";
 import { CollectionCover } from "../components/CollectionCover";
 import { SeriesManagerModal } from "../components/SeriesManager";
 import { CollectionFormModal } from "../components/forms";
@@ -55,10 +55,13 @@ export default function Colecciones() {
       words.every((w) => c.key.includes(w)) &&
       (!editorial || String(c.publisherId) === editorial) &&
       (!serie || (serie === "sin" ? c.seriesId == null : String(c.seriesId) === serie)) &&
-      (!season || c.season === season) &&
+      (!season || (season === NO_SEASON ? !c.season : c.season === season)) &&
       (!estado || (estado === "completas" ? c.done : !c.done)),
   );
   const doneCount = rows.filter((r) => r.done).length;
+  const counts = `${num(rows.length)}${anyFilter ? ` de ${num(all.length)}` : ""} colecciones · ${num(doneCount)} completas · ${num(rows.length - doneCount)} en curso`;
+  // Con una temporada elegida, el mismo recuento que en Informes.
+  const total = season && rows.length > 0 ? buildReport(rows).total : null;
 
   const remove = async (c: Collection) => {
     if (!(await confirm({ title: "Eliminar colección", message: `¿Eliminar «${c.name}»?`, confirm: "Eliminar", danger: true }))) return;
@@ -79,8 +82,12 @@ export default function Colecciones() {
   return (
     <>
       <PageHeader
-        title="Colecciones"
-        subtitle={`${num(rows.length)}${anyFilter ? ` de ${num(all.length)}` : ""} colecciones · ${num(doneCount)} completas · ${num(rows.length - doneCount)} en curso`}
+        title={season ? `Colecciones ${season === NO_SEASON ? "sin temporada" : season}` : "Colecciones"}
+        subtitle={
+          total
+            ? `${rows.length === 1 ? "1 colección" : `${num(rows.length)} colecciones`} · ${num(total.have)} de ${num(total.target)} cartas · ${total.missing ? `te faltan ${num(total.missing)}` : "completa"}`
+            : counts
+        }
       >
         {all.length > 0 && <SearchBox value={q} onChange={(v) => setFilter("q", v)} placeholder="Buscar colección por nombre…" />}
         <Button onClick={() => setManaging(true)}>Series…</Button>
@@ -122,6 +129,7 @@ export default function Colecciones() {
               {(seasons ?? []).map((s) => (
                 <option key={s}>{s}</option>
               ))}
+              {(season === NO_SEASON || all.some((c) => !c.season)) && <option value={NO_SEASON}>Sin temporada</option>}
             </Select>
           </label>
           <label className="flex min-w-[150px] flex-1 flex-col gap-1">

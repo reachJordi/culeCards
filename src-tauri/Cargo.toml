@@ -1,6 +1,6 @@
 [package]
 name = "cule-cards"
-version = "0.3.0"
+version = "0.3.1"
 description = "CULÉ CARDS · colección privada de cartas"
 edition = "2021"
 

@@ -97,7 +97,7 @@ Evolutivo · navegación y formularios:
 
 Evolutivo · informes (0.2.0):
 
-- Pantalla Informes: progreso total, por temporada (al pulsar se abren las cartas que faltan) y «Qué completar primero», con las colecciones a las que menos les falta. Cálculos en `src/lib/report.ts`, sobre el tamaño oficial de cada colección (o las cartas creadas en la app, si no se conoce o son más).
+- Pantalla Informes: progreso total, por temporada (al pulsar se abren sus colecciones) y «Qué completar primero», con las colecciones a las que menos les falta. Cálculos en `src/lib/report.ts`, sobre el tamaño oficial de cada colección (o las cartas creadas en la app, si no se conoce o son más).
 - «Imprimir o guardar PDF…»: resumen, temporadas y cartas que faltan por colección, con el diálogo de impresión del sistema (`window.print` y reglas `@media print` en `index.css`). Comando `report_missing_cards`.
 - Dashboard: «te faltan» cuenta también las cartas sin dar de alta. Sin compras, ventas ni valoraciones, el progreso por temporada sustituye a los importes y al gráfico de valor.
 
@@ -108,6 +108,10 @@ Evolutivo · colecciones (0.3.0):
 - Al abrir una colección: nombre y progreso en la cabecera, orden por número y aviso de las cartas sin dar de alta. El orden por número es natural (2, 10, 45-A, LE2, LE10): función SQL `natural_key`, registrada en `db::open_raw`.
 - Filtro de colecciones: con una colección abierta y sin temporada elegida, solo las de su temporada. La temporada ya no se repite si forma parte del nombre.
 - Pruebas de copias, restauración, importación y altas en lote, con carpetas temporales (`testutil.rs`): `cargo test --lib` en `src-tauri`.
+
+Informes · temporadas (0.3.1):
+
+- Al pulsar una temporada en Informes o en el Dashboard se abre Colecciones solo con las de esa temporada y el mismo recuento en la cabecera. Antes se abría la Biblioteca en «Me faltan», donde no salían ni las que tienes ni las que faltan por dar de alta.
 
 ## Requisitos
 
